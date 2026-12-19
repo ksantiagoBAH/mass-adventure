@@ -88,7 +88,7 @@ async function verifyHeadset(browser, base) {
       requestAnimationFrame(fn) {
         return requestAnimationFrame(t => {
           window.xrTest.frames++;
-          fn(t, {getViewerPose: () => ({views})});
+          fn(t, {getViewerPose: () => ({views,transform:{matrix:window.xrTest.head || new DOMMatrix().toFloat32Array()}})});
         });
       }
       cancelAnimationFrame(id) { cancelAnimationFrame(id); }
@@ -121,6 +121,38 @@ async function verifyHeadset(browser, base) {
   ]) {
     await page.evaluate(p => window.pinch(p), point);
     await page.locator('.spatial-transcript').getByRole('heading', {name,exact:true}).waitFor();
+  }
+  // Looking without pinching must never start a lesson.
+  await page.evaluate(() => {
+    window.windowPlays = [];
+    window.xrTest.head = new DOMMatrix().rotate(12,0,0).toFloat32Array();
+    const original = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      window.windowPlays.push(this.src.split('/').pop());
+      return original.call(this);
+    };
+  });
+  await page.locator('.window-action').filter({hasText:'19 · Invocation'}).waitFor({state:'attached',timeout:5000});
+  assert.deepEqual(await page.evaluate(() => window.windowPlays), []);
+  await page.evaluate(() => { window.xrTest.head = null; });
+  const path = Array.from({length:28},(_,i)=>{
+    const a=(i-18)*Math.PI/14;
+    return [10.67*Math.sin(a),3,-10.67*Math.cos(a)];
+  });
+  for (const [i, point] of path.entries()) {
+    const title = String(i+1).padStart(2,'0')+' · '+(i===13?'Universal Prayer':'');
+    await page.evaluate(p => window.pinch(p), point);
+    await page.locator('.window-action').filter({hasText:title}).waitFor({state:'attached',timeout:5000});
+  }
+  assert.deepEqual(await page.evaluate(() => window.windowPlays.map(file=>file.split(/-\d+-/)[0])),
+    ['entrance','cross','greeting','penitential','gloria','collect',
+      'first','psalm','second','acclamation','gospel','homily','creed','intercessions',
+      'gifts','offerings','eucharistic','sanctus','consecration','memorial','amen',
+      'our-father','peace','lamb','communion','thanksgiving','blessing','dismissal']);
+  // The number medallion above each arch must select the same window.
+  for (const [i,[x,,z]] of path.entries()) {
+    await page.evaluate(p => window.pinch(p), [x,4.91,z]);
+    await page.locator('.window-action').filter({hasText:String(i+1).padStart(2,'0')+' · '}).waitFor({state:'attached',timeout:5000});
   }
   await page.evaluate(() => window.pinch([1.47,.49,-2.6]));
   await page.locator('.spatial-entry:focus').waitFor();

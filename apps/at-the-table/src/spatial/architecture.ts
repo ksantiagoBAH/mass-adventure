@@ -61,7 +61,7 @@ function floorPattern() {
   });
 }
 
-export function buildChapel(scene:T.Scene, invalidate:()=>void) {
+export function buildChapel(scene:T.Scene, invalidate:()=>void, sections:{title:string;ids:string[]}[]) {
   const pi=Math.PI;
   const stone=new T.MeshLambertMaterial({color:0xab9173});
   const dark=new T.MeshLambertMaterial({color:0x4d3d36});
@@ -103,11 +103,11 @@ export function buildChapel(scene:T.Scene, invalidate:()=>void) {
     for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)/w+.5,uv.getY(i)/h);
     return g;
   }
-  const glazes = new Map<string,T.MeshBasicMaterial>();
+  const windows:T.Mesh<T.ShapeGeometry,T.MeshBasicMaterial>[]=[];
   const loader = new T.TextureLoader();
   function windowBay(id:string, x:number,z:number,yaw:number,bayWidth:number,front=false) {
-    const w = bayWidth*.686, h=w*1.345;
-    const y = 1.44+(id==='consecration'?.28:0);
+    const w = bayWidth*.754, h=w*1.39;
+    const y = 1.79;
     const X=(d:number)=>x+d*Math.sin(yaw), Z=(d:number)=>z+d*Math.cos(yaw);
     place(new T.PlaneGeometry(bayWidth+.005,7.7),wall,x,3.85,z,yaw);
     for(const [depth,edge,m] of [[.018,.21,dark],[.034,.184,stone],[.055,.145,gilt],[.075,.12,dark],[.096,.062,gilt],[.11,.04,navy]] as const)
@@ -118,80 +118,122 @@ export function buildChapel(scene:T.Scene, invalidate:()=>void) {
     const map=loader.load(url,invalidate);
     map.colorSpace=T.SRGBColorSpace;
     const glass=new T.MeshBasicMaterial({map,toneMapped:false});
-    glazes.set(id,glass);
-    place(lancet(w,h),glass,X(.128),y,Z(.128),yaw);
+    const pane=new T.Mesh(lancet(w,h),glass);
+    pane.name=id;
+    pane.position.set(X(.128),y,Z(.128));
+    pane.rotation.y=yaw;
+    pane.updateMatrixWorld();
+    scene.add(pane);
+    windows.push(pane);
   }
-  const west=['entrance','cross','gloria','first','psalm'];
-  const east=['amen','communion','peace','blessing','dismissal'];
-  for(let i=0;i<5;i++) {
-    windowBay(west[i],-5,-6+3*i,pi/2,3);
-    windowBay(east[i],5,-6+3*i,-pi/2,3);
-  }
-  for(let i=-1;i<=1;i++){
-    windowBay(['gospel','consecration','gifts'][i+1],i*10/3,-7.5,0,10/3,true);
-    windowBay(['scripture','pentecost','rosary'][i+1],i*10/3,7.5,pi,10/3);
-  }
-  for(const dir of [-1,1]) {
-    for(const x of [-5/3,5/3]) pier(x,dir*7.24);
-    // Join the capitals above the three sanctuary windows.
-    for(const i of [-1,0,1]) {
-      const mid=i*3.23;
-      const rise=i===0?6.4:5.76;
-      for(const side of [-1,1]) {
-        const foot=mid+side*1.61;
-        const arch=new T.QuadraticBezierCurve3(
-          new T.Vector3(foot,4.43,0),new T.Vector3(foot,5.21,0),new T.Vector3(mid,rise,0)
-        );
-        place(new T.TubeGeometry(arch,20,.105,10,false),stone,0,0,dir*7.25);
-        place(new T.TubeGeometry(arch,20,.027,8,false),gilt,0,-.085,dir*7.18);
+  // Each facet faces the same seated viewpoint. Keep the consecration
+  // on the sanctuary axis and follow the lesson order clockwise.
+  const order=sections.flatMap(section=>section.ids);
+  const radius=10.8, step=2*pi/order.length;
+  const span=2*radius*Math.tan(step/2);
+  const angle=(i:number)=>(i-order.indexOf('consecration'))*step;
+  const finishes=[0x752d39,0x23466a,0x4c305e,0x1b5046];
+  const ring=(r:number,y:number,gauge:number,m:T.Material)=>{
+    place(new T.TorusGeometry(r,gauge,8,112).rotateX(pi/2),m,0,y,0);
+  };
+  const drum=10.36;
+  const shell=new T.SphereGeometry(10.94,112,36,0,2*pi,0,pi/2);
+  shell.scale(1,.56,1);
+  const skyMap=paint(2048,512,c=>{
+    const blue=c.createLinearGradient(0,0,0,512);
+    blue.addColorStop(0,'#61503f');blue.addColorStop(.3,'#263c64');blue.addColorStop(1,'#101931');
+    c.fillStyle=blue;c.fillRect(0,0,2048,512);
+    c.fillStyle='#efd591';
+    for(let row=0;row<13;row++) for(let j=0;j<order.length*3;j++){
+      const x=(j+.5+(row%2)*.5)*2048/(order.length*3);
+      const y=86+row*32;
+      const r=(j%3===1 && row%2===0)?4.8:1.65;
+      c.beginPath();
+      for(let k=0;k<8;k++){
+        const d=k%2?r*.25:r;
+        c.lineTo(x+Math.cos(k*pi/4)*d/Math.sin(y*pi/1024),y+Math.sin(k*pi/4)*d);
       }
-      const cy=i===0?5.57:5.03;
-      const r=i===0?.335:.23;
-      place(new T.CircleGeometry(r,36),navy,mid,cy,dir*7.42);
-      for(const rad of [r,r*.84]) place(new T.TorusGeometry(rad,.017,6,36),gilt,mid,cy,dir*7.39);
-      for(let j=0;j<6;j++){
-        const a=j*pi/3;
-        place(new T.TorusGeometry(.267*r,.012,6,20),gilt,mid+r*.54*Math.sin(a),cy+r*.54*Math.cos(a),dir*7.38);
+      c.closePath();c.fill();
+    }
+  });
+  place(shell,new T.MeshBasicMaterial({map:skyMap,side:T.BackSide}),0,6.32,0);
+  for(const y of [5.81,6.42]) {
+    ring(drum,y,.083,dark);
+    ring(drum-.075,y,.037,gilt);
+  }
+  // The painted frieze wraps the wall without seams between the four sections.
+  let start=0;
+  for(const [s,section] of sections.entries()){
+    const count=section.ids.length;
+    const arc=count*step;
+    const map=paint(Math.min(4096,512*count),144,c=>{
+      const w=c.canvas.width;
+      c.fillStyle='#'+finishes[s].toString(16);c.fillRect(0,0,w,144);
+      c.fillStyle='#ffe4ab';c.textAlign='center';c.textBaseline='middle';
+      const label=section.title.toUpperCase();
+      c.font='600 57px Georgia, serif';
+      const labelWidth=Math.min(w-110,c.measureText(label).width*4096/Math.max(4096,512*count));
+      for(let x=65;x<w/2-labelWidth/2-35;x+=82) {
+        for(const u of [x,w-x]){
+          c.save();c.translate(u,72);c.rotate(pi/4);c.fillRect(-5,-5,10,10);c.restore();
+        }
       }
-      place(new T.SphereGeometry(r*.22,10,8),gilt,mid,cy,dir*7.37);
+      c.fillText(label,w/2,75,labelWidth);
+      c.save();c.translate(22,72);c.rotate(pi/4);
+      c.fillRect(-12,-12,24,24);c.restore();
+    });
+    // Negative X scale gives text the correct handedness from inside.
+    const band=new T.CylinderGeometry(drum,drum,.61,count*8,1,true,0,arc);
+    band.scale(-1,1,-1);
+    const uv=band.getAttribute('uv');
+    for(let n=0;n<uv.count;n++) uv.setX(n,1-uv.getX(n));
+    place(band,new T.MeshBasicMaterial({map,side:T.DoubleSide}),0,6.115,0,-angle(start+count-.5));
+    start+=count;
+  }
+  const rib=new T.CubicBezierCurve3(new T.Vector3(0,6.4,-drum),new T.Vector3(0,9.8,-drum),
+    new T.Vector3(0,12.17,-5.8),new T.Vector3(0,12.17,0));
+  for(const [i,id] of order.entries()){
+    const a=angle(i),yaw=-a;
+    const sx=Math.sin(a),sz=-Math.cos(a);
+    windowBay(id,radius*sx,radius*sz,yaw,span,Math.abs(a)<.68);
+    const edge=a-step/2;
+    pier(10.6*Math.sin(edge),10.6*-Math.cos(edge));
+    for(const side of [-1,1]){
+      const foot=side*1.18;
+      const arch=new T.QuadraticBezierCurve3(new T.Vector3(foot,4.43,0),
+        new T.Vector3(foot*.91,5.12,0),new T.Vector3(0,5.69,0));
+      place(new T.TubeGeometry(arch,16,.095,8,false),stone,sx*10.51,0,sz*10.51,yaw);
+      place(new T.TubeGeometry(arch,16,.028,6,false),gilt,sx*10.44,-.073,sz*10.44,yaw);
+    }
+    place(new T.TubeGeometry(rib,24,.086,8,false),dark,0,0,0,-edge);
+    place(new T.TubeGeometry(rib,24,.031,6,false),gilt,0,-.077,0,-edge);
+    for(const r of [3.1,6.1,8.4]){
+      const y=6.32+6.01*Math.sqrt(1-(r/10.63)**2);
+      place(new T.OctahedronGeometry(.09),gilt,r*sx,y,r*sz);
     }
   }
-
-  // A pointed barrel vault with continuous ribs running into the piers.
-  for(const side of [-1,1]){
-    const curve=new T.QuadraticBezierCurve3(new T.Vector3(side*4.8,4.46,0),new T.Vector3(side*4.6,6.44,0),new T.Vector3(0,7.56,0));
-    const pts=curve.getPoints(28);
-    const vertices:number[]=[];
-    for(let i=0;i<pts.length-1;i++){
-      const a=pts[i],b=pts[i+1];
-      vertices.push(a.x,a.y,-7.5,a.x,a.y,7.5,b.x,b.y,7.5,a.x,a.y,-7.5,b.x,b.y,7.5,b.x,b.y,-7.5);
-    }
-    const vault=new T.BufferGeometry();
-    vault.setAttribute('position',new T.Float32BufferAttribute(vertices,3));vault.computeVertexNormals();
-    vault.setAttribute('uv',new T.BufferAttribute(new Float32Array(vertices.length/3*2),2));
-    place(vault,navy,0,0,0);
-    block(dark,.27,.24,15,4.91*side,4.44,0);
-    for(let i=0;i<6;i++){
-      const z=i*2.9-7.25;
-      pier(4.79*side,z);
-      place(new T.TubeGeometry(curve,28,.119,10,false),stone,0,0,z);
-      place(new T.TubeGeometry(curve,28,.043,8,false),gilt,0,-.106,z);
-    }
+  // Gilded oculus with a radiating rose at the crown of the dome.
+  for(const r of [1.08,1.22,1.81,1.94]) ring(r,11.95,.047,gilt);
+  for(let i=0;i<14;i++){
+    const a=i*pi/7;
+    const petal=new T.TorusGeometry(.36,.026,6,32).scale(.69,1.91,1).rotateX(pi/2).rotateY(a);
+    place(petal,gilt,1.11*Math.sin(a),11.95,1.11*Math.cos(a));
   }
-  block(gilt,.075,.09,15,0,7.48,0);
-  for(let z=-7.25;z<7.5;z+=2.9) place(new T.SphereGeometry(.17,12,8),gilt,0,7.42,z);
-  function pavement(y:number,z:number,depth:number) {
-    const floor = new T.PlaneGeometry(10,depth);
+  place(new T.SphereGeometry(.4,24,16),new T.MeshBasicMaterial({color:0xffeabc}),0,11.94,0);
+  function pavement(y:number,z:number,width:number,depth:number) {
+    const floor = new T.PlaneGeometry(width,depth);
     const uv=floor.getAttribute('uv');
-    for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*2,uv.getY(i)*depth/5);
+    for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*width/5,uv.getY(i)*depth/5);
     place(floor.rotateX(-pi/2),tile,0,y,z);
   }
-  pavement(0,0,15); pavement(.18,-5.25,4.5);
-  block(dark,10,.18,.12,0,.089,-3.05);
-  block(stone,10,.09,.32,0,.044,-2.85);
-  block(gilt,10,.017,.033,0,.165,-2.985);
+  pavement(0,0,22,22);
+  for(const r of [2.08,2.16,9.66,9.75]) ring(r,.004,.018,gilt);
+  pavement(.18,-5.7,7.6,5.4);
+  block(dark,7.6,.18,5.4,0,.089,-5.7);
+  block(stone,7.9,.09,5.7,0,.044,-5.7);
+  block(gilt,7.6,.017,.033,0,.165,-2.985);
   for(const s of [-1,1]) {
-    block(gilt,.022,.004,9.9,s*.95,.002,2.4);
+    block(gilt,.022,.004,12.2,s*.95,.002,3.4);
     // Pews lie behind the visitor so nothing obstructs the initial view.
     for(let i=0;i<6;i++){
       const z=i*1.06+.92;
@@ -231,13 +273,14 @@ export function buildChapel(scene:T.Scene, invalidate:()=>void) {
   pool(-1.75,-3.9,1.78,1.38,.188,0x100d1d,.95,true);
   pool(.65,-4.5,4.3,2.2,.188,0x0b0911,1,true);
   const colors=[0x6653eb,0xa82d4b,0xffa334,0x007fde,0x5133e9];
-  // Bake the fifty overlapping pools of coloured light into one draw call.
+  // Bake the overlapping pools of coloured light into one draw call.
   const panes:T.PlaneGeometry[]=[];
-  for(const side of [-1,1]) for(let i=0;i<5;i++) for(let j=0;j<5;j++){
-    const pane=new T.PlaneGeometry(1.64,2.72);
-    const tint = new T.Color(colors[j]);
+  for(let i=0;i<order.length;i++) for(let j=0;j<5;j++){
+    const pane=new T.PlaneGeometry(.93,4.4);
+    const tint=new T.Color(colors[j]);
     pane.setAttribute('color',new T.Float32BufferAttribute(Array(4).fill(tint.toArray()).flat(),3));
-    pane.rotateX(-pi/2).rotateY(-side*.42).translate(side*(2.43+j*.42),i===0?.182:.003,i*3-5.75+.22*j);
+    const a=angle(i);
+    pane.rotateX(-pi/2).rotateY(.22).translate((j-2)*.37,.006,-8.0+.24*Math.sin(i+j)).rotateY(-a);
     panes.push(pane);
   }
   scene.add(new T.Mesh(mergeGeometries(panes),new T.MeshBasicMaterial({map:haze,vertexColors:true,
@@ -249,10 +292,12 @@ export function buildChapel(scene:T.Scene, invalidate:()=>void) {
     flame.scale.setScalar(.42); scene.add(flame);
   }
   const pools=[pool(-1.76,-3.94,3,2.1,.184,0xffb740,0),pool(.65,-4.52,4,2.6,.184,0xffb740,0)];
-  return {furniture, focus(ambo:boolean) {
-    glazes.get('gospel')!.color.setScalar(ambo?1.45:.45);
-    glazes.get('gifts')!.color.setScalar(ambo?.45:1.45);
-    pools[0].opacity=ambo?.58:0;pools[1].opacity=ambo?0:.58;
+  return {furniture, windows, focus(ambo:boolean|null) {
+    for (const pane of windows) {
+      const selected = pane.name===(ambo?'gospel':'gifts');
+      pane.material.color.setScalar(ambo===null?1:selected?1.45:.78);
+    }
+    pools[0].opacity=ambo===true?.58:0;pools[1].opacity=ambo===false?.58:0;
     invalidate();
   }};
 }

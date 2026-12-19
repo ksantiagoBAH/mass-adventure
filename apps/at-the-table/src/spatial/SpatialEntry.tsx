@@ -36,6 +36,7 @@ export function SpatialEntry() {
   const [station,setStation] = useState<Station | null>(null);
   const [playing,setPlaying] = useState<Station | null>(null);
   const [silent,setSilent] = useState(false);
+  const [pane,setPane]=useState({title:'',playing:false});
   const [turned,setTurned] = useState(false);
 
   function transcript(place: Station) {
@@ -110,11 +111,19 @@ export function SpatialEntry() {
     };
     const pending = request();
     setStation(null); setPlaying(null); setTurned(false); setSilent(false); setMode('loading');
+    setPane({title:'',playing:false});
+    const windowOptions={
+      sections:units.map(unit=>({title:unit.title,ids:unit.lessons.map(l=>l.id)})),
+      titles:Object.fromEntries(units.flatMap(unit=>unit.lessons.map(l=>[l.id,l.title]))),
+      start(){stop();setStation(null);setPlaying(null);setSilent(false)},
+      status(title:string,playing:boolean){setPane({title,playing})},
+      error(){setSilent(true)},
+    };
     panel.showModal();
     try {
       const {createChapel} = await import('./chapel');
       if (!isCurrent()) return;
-      const chapel = createChapel(mount,select,setTurned);
+      const chapel = createChapel(mount,select,setTurned,windowOptions);
       preview.current = chapel;
       setMode('preview');
       const session = await pending;
@@ -129,7 +138,7 @@ export function SpatialEntry() {
           // A failed layer setup can leave the renderer at headset resolution.
           // Restore a clean browser view, including normal pointer controls.
           chapel.dispose();
-          preview.current = createChapel(mount,select,setTurned);
+          preview.current = createChapel(mount,select,setTurned,windowOptions);
           setMode('denied');
         }
       } else if (immersive) setMode('denied');
@@ -163,7 +172,10 @@ export function SpatialEntry() {
         {station && <div className="spatial-transcript" aria-live="polite">
           <h3>{labels[station]}</h3><p>{transcript(station)} {silent && labels.silent}</p>
         </div>}
-        {!station && <p role="status">{mode==='preview' ? labels.hint : labels[mode]}</p>}
+        {!station && !pane.title && <p role="status">{mode==='preview' ? labels.hint : labels[mode]}</p>}
+        {pane.title && <button className={silent?"window-action audio-error":"window-action"} onClick={()=>preview.current?.toggleWindow()}>
+          <span aria-hidden="true">{pane.playing?'Ⅱ':'▶'}</span>{pane.title} · EN {silent && labels.silent}
+        </button>}
         <div className="chapel-choices">
           {(['ambo','altar'] as const).map(place=><button key={place} aria-pressed={station===place}
             onClick={()=>select(place)}>{locale==='en' && <span aria-hidden="true">{playing===place?'Ⅱ':'▶'}</span>}{labels[place]}</button>)}

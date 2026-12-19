@@ -11,6 +11,8 @@ export function addHeadsetUI(
   session: XRSession,
   labels: Record<Target, string>,
   onPick: (target: Target) => void,
+  windowHit: (ray:THREE.Raycaster)=> string | null,
+  playWindow: (id:string)=>void,
 ) {
   function panel(x: number, y: number, z: number, width: number, height: number, resolution: number) {
     const canvas = document.createElement('canvas');
@@ -91,7 +93,7 @@ export function addHeadsetUI(
   const ambo = new THREE.Box3(new THREE.Vector3(-2.20, .18, -4.26), new THREE.Vector3(-1.30, 1.62, -3.54));
   const altar = new THREE.Box3(new THREE.Vector3(-.54, .18, -5.05), new THREE.Vector3(1.84, 1.62, -3.95));
   const ray = new THREE.Raycaster();
-  function hit(event: XRInputSourceEvent): Target | null {
+  function hit(event: XRInputSourceEvent): Target | {id:string} | null {
     const space = renderer.xr.getReferenceSpace();
     const pose = space && event.frame.getPose(event.inputSource.targetRaySpace, space);
     if (!pose) return null;
@@ -101,26 +103,28 @@ export function addHeadsetUI(
     for (const key of keys) if (ray.intersectObject(buttons[key].mesh).length) return key;
     if (ray.ray.intersectsBox(ambo)) return 'ambo';
     if (ray.ray.intersectsBox(altar)) return 'altar';
-    return null;
+    const id=windowHit(ray);
+    return id ? {id} : null;
   }
 
   // Safari's transient pointer starts at the gaze target and subsequently
   // follows the hand. Commit the initial target only on a completed pinch.
-  const presses = new Map<XRInputSource, Target | null>();
+  const presses = new Map<XRInputSource, ReturnType<typeof hit>>();
   function start(event: XRInputSourceEvent) {
     const key = hit(event);
     presses.set(event.inputSource, key);
-    if (key) buttons[key].mesh.scale.setScalar(1.06);
+    if (typeof key==='string') buttons[key].mesh.scale.setScalar(1.06);
   }
   function select(event: XRInputSourceEvent) {
     const source = event.inputSource;
     const key = presses.has(source) ? presses.get(source) : hit(event);
-    if (key) onPick(key);
+    if (typeof key==='string') onPick(key);
+    else if (key) playWindow(key.id);
   }
   function end(event: XRInputSourceEvent) {
     const key = presses.get(event.inputSource);
     presses.delete(event.inputSource);
-    if (key) buttons[key].mesh.scale.setScalar(1);
+    if (typeof key==='string') buttons[key].mesh.scale.setScalar(1);
   }
   session.addEventListener('selectstart', start);
   session.addEventListener('select', select);

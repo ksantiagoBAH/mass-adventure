@@ -48,6 +48,11 @@ dialog.spatial-chapel {
 .spatial-chapel button:focus-visible {outline:3px solid #ffde92;outline-offset:4px}
 .chapel-bar span {font:400 24px/1 var(--sans)}
 .chapel-choices span {font-size:12px}
+@media(min-width:760px) {
+  .chapel-dock .window-action:not(:focus-visible):not(.audio-error) {
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;min-height:0;padding:0;overflow:hidden
+  }
+}
 .spatial-transcript {text-align:center;max-width:min(540px,100%);border-radius:20px;padding:13px 21px 17px}
 .spatial-transcript h3 {font:550 25px/1.1 var(--display);margin:0 0 4px;letter-spacing:0;color:#ffe1a6}
 @media(max-width:460px),(max-height:515px){

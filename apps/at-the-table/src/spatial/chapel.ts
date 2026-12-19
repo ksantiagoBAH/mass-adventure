@@ -1,11 +1,12 @@
 import * as T from 'three';
+import {windowPlayer,type WindowOptions} from './windowPlayer';
 import {buildChapel} from './architecture';
 import {addHeadsetUI} from './headset';
 
 export type Station = 'ambo' | 'altar';
 export type Chapel = ReturnType<typeof createChapel>;
 
-export function createChapel(mount:HTMLElement, choose:(place:Station)=>void, onTurn:(turned:boolean)=>void) {
+export function createChapel(mount:HTMLElement, choose:(place:Station)=>void, onTurn:(turned:boolean)=>void, options:WindowOptions) {
   const renderer = new T.WebGLRenderer({antialias:true,alpha:false});
   const canvas=renderer.domElement;
   canvas.setAttribute('aria-hidden','true');
@@ -24,16 +25,39 @@ export function createChapel(mount:HTMLElement, choose:(place:Station)=>void, on
   let disposed=false, frame=0;
   let headset:ReturnType<typeof addHeadsetUI>|undefined;
   let yaw=0,pitch=0;
-  function draw() {if(!disposed) renderer.render(scene,camera)}
+  const look=new T.Raycaster();
+  const poseMatrix=new T.Matrix4();
+  function draw(_time?:number,xrFrame?:XRFrame) {
+    if(disposed) return;
+    const space=renderer.xr.getReferenceSpace();
+    if (xrFrame && space) {
+      // WebXR exposes head direction between pinches, never continuous eye gaze.
+      const pose=xrFrame.getViewerPose(space);
+      if (pose) {
+        poseMatrix.fromArray(pose.transform?.matrix ?? pose.views[0].transform.matrix);
+        look.ray.origin.setFromMatrixPosition(poseMatrix).add(observer.position);
+        look.ray.direction.set(0,0,-1).transformDirection(poseMatrix);
+        player.hover(look);
+      }
+    }
+    renderer.render(scene,camera);
+  }
   function invalidate() {
     if (!disposed && !renderer.xr.isPresenting && !frame) {
       frame=requestAnimationFrame(()=>{frame=0;if (!renderer.xr.isPresenting) draw()});
     }
   }
-  const interior=buildChapel(scene,invalidate);
+  const interior=buildChapel(scene,invalidate,options.sections);
+  const player=windowPlayer(scene,interior.windows,{
+    ...options,start(){options.start();headset?.caption('');interior.focus(null)},
+  },invalidate);
   mount.append(canvas);
   function orient() {
     camera.rotation.set(.08+pitch,yaw,0,'YXZ');
+    camera.updateWorldMatrix(true,false);
+    look.setFromCamera(new T.Vector2(),camera);
+    if(yaw || pitch) player.hover(look);
+    else player.focus('');
     onTurn(Math.abs(yaw)>.015 || Math.abs(pitch)>.015);
     invalidate();
   }
@@ -45,6 +69,7 @@ export function createChapel(mount:HTMLElement, choose:(place:Station)=>void, on
     camera.fov=T.MathUtils.clamp(60/Math.pow(camera.aspect/1.5,.65),48,95);
     camera.position.z=Math.min(1.12,Math.max(0,1-camera.aspect)*1.86);
     camera.updateProjectionMatrix();
+    player.resize(camera.aspect,false);
     orient();
   }
   resize();
@@ -57,7 +82,16 @@ export function createChapel(mount:HTMLElement, choose:(place:Station)=>void, on
     drag={x:e.clientX,y:e.clientY,yaw,pitch,id:e.pointerId,moved:false};
     canvas.setPointerCapture(e.pointerId);
   };
+  function aim(e:PointerEvent) {
+    const rect=canvas.getBoundingClientRect();
+    cast.setFromCamera(new T.Vector2(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height),camera);
+  }
+  canvas.onpointerleave=()=>{if(!drag) player.focus('')};
   canvas.onpointermove=e=>{
+    if(!drag && e.pointerType==='mouse'){
+      aim(e);player.hover(cast);
+      canvas.style.cursor=player.hit(cast)?'pointer':'grab';
+    }
     if (!drag || e.pointerId!==drag.id) return;
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if (Math.hypot(dx,dy)<5 && !drag.moved) return;
@@ -72,11 +106,12 @@ export function createChapel(mount:HTMLElement, choose:(place:Station)=>void, on
     const click=!drag.moved;
     drag=null;
     if(!click) return;
-    const rect=canvas.getBoundingClientRect();
-    cast.setFromCamera(new T.Vector2(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height),camera);
+    aim(e);
     for(const target of ['ambo','altar'] as const) {
-      if(cast.intersectObject(interior.furniture[target],true).length) {choose(target);break}
+      if(cast.intersectObject(interior.furniture[target],true).length) {choose(target);return}
     }
+    const id=player.hit(cast);
+    if (id) player.play(id);
   };
   canvas.onlostpointercapture=canvas.onpointercancel=()=>{drag=null};
   return {
@@ -86,7 +121,8 @@ export function createChapel(mount:HTMLElement, choose:(place:Station)=>void, on
         renderer.setAnimationLoop(draw);
         await renderer.xr.setSession(session);
         if (disposed) return;
-        headset=addHeadsetUI(scene,renderer,session,labels,place=>place==='exit'?exit():choose(place));
+        player.resize(1,true);
+        headset=addHeadsetUI(scene,renderer,session,labels,place=>place==='exit'?exit():choose(place),player.hit,player.play);
       } catch(err) {
         renderer.setAnimationLoop(null);
         if(!disposed) resize();
@@ -103,8 +139,10 @@ export function createChapel(mount:HTMLElement, choose:(place:Station)=>void, on
       }
       orient();return true;
     },
+    toggleWindow:player.toggle,
     reset() {yaw=pitch=0;orient()},
     highlight(target:Station,text:string) {
+      player.focus('');player.stop();
       interior.focus(target==='ambo');
       headset?.caption(text);
     },
@@ -112,6 +150,7 @@ export function createChapel(mount:HTMLElement, choose:(place:Station)=>void, on
       disposed=true;
       size.disconnect();cancelAnimationFrame(frame);
       renderer.setAnimationLoop(null);
+      player.dispose();
       headset?.dispose();
       const maps=new Set<T.Texture>();
       const materials=new Set<T.Material>();
