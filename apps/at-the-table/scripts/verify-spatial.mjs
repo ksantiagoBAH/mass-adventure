@@ -122,6 +122,28 @@ async function verifyHeadset(browser, base) {
     await page.evaluate(p => window.pinch(p), point);
     await page.locator('.spatial-transcript').getByRole('heading', {name,exact:true}).waitFor();
   }
+  // Use the in-world controls, including a pinch after turning to the side.
+  const pinch=point=>page.evaluate(p=>window.pinch(p),point);
+  const control=[-.395,.49,-2.60];
+  await pinch(control);
+  const tour=page.locator('.tour-console');
+  await tour.getByText('Pause',{exact:true}).waitFor();
+  await pinch(control);
+  await tour.getByText('Resume',{exact:true}).waitFor();
+  await pinch([.38,.49,-2.60]);
+  await tour.getByText(/02 \/ 28/).waitFor();
+  await pinch([-1.17,.49,-2.60]);
+  await tour.getByText(/01 \/ 28/).waitFor();
+  const turned=await page.evaluate(()=>{
+    window.xrTest.head=new DOMMatrix().rotate(0,90,0).toFloat32Array();
+    return window.xrTest.frames;
+  });
+  await page.waitForFunction(n=>window.xrTest.frames>n+2,turned);
+  await pinch([-2.60,.49,.395]);
+  await tour.getByText('Pause',{exact:true}).waitFor();
+  await pinch([-2.60,.49,-1.47]);
+  await tour.waitFor({state:'hidden'});
+  console.log('PASS Guided tour pinch controls and head turn');
   // Looking without pinching must never start a lesson.
   await page.evaluate(() => {
     window.windowPlays = [];

@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {useLanguage} from '../Language';
 import recordings from '../generated/narration.json';
+import {createTour,type TourState,type TourAction} from './tour';
 import type {Chapel, Station} from './chapel';
 import './spatial.css';
 
@@ -24,7 +25,15 @@ const lessons = {ambo:'gospel', altar:'gifts'} as const;
 export function SpatialEntry() {
   const {locale,units} = useLanguage();
   const labels = copy[locale];
-  const entry = useRef<HTMLButtonElement>(null);
+  const entry = useRef<HTMLButtonElement|null>(null);
+  const tour = useRef<ReturnType<typeof createTour>|null>(null);
+  const currentCue = useRef<TourState|null>(null);
+  function command(action:TourAction) {
+    if(action==='start'){
+      stop();setStation(null);setPlaying(null);setSilent(false);setReading(false);
+    }
+    tour.current?.action(action);
+  }
   const dialog = useRef<HTMLDialogElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const preview = useRef<Chapel | null>(null);
@@ -37,6 +46,8 @@ export function SpatialEntry() {
   const [playing,setPlaying] = useState<Station | null>(null);
   const [silent,setSilent] = useState(false);
   const [pane,setPane]=useState({title:'',playing:false});
+  const [guide,setGuide]=useState<TourState|null>(null);
+  const [reading,setReading]=useState(false);
   const [turned,setTurned] = useState(false);
 
   function transcript(place: Station) {
@@ -66,6 +77,9 @@ export function SpatialEntry() {
   }
   function release() {
     ++attempt.current;
+    tour.current?.dispose();
+    tour.current=null;
+    currentCue.current=null;
     stop();
     const session = active.current;
     active.current = null;
@@ -86,9 +100,10 @@ export function SpatialEntry() {
     return ()=>{current=false; release()};
   },[]);
 
-  async function open() {
+  async function open(trigger:HTMLButtonElement,guided=false) {
     const panel = dialog.current, mount = surface.current;
     if (!panel || !mount || panel.open) return;
+    entry.current=trigger;
     const token = ++attempt.current;
     const isCurrent = () => token === attempt.current;
     // Safari requires transient user activation. Start the request on the
@@ -110,9 +125,11 @@ export function SpatialEntry() {
       } catch {return null}
     };
     const pending = request();
+    setGuide(null);setReading(false);
     setStation(null); setPlaying(null); setTurned(false); setSilent(false); setMode('loading');
     setPane({title:'',playing:false});
     const windowOptions={
+      command,
       sections:units.map(unit=>({title:unit.title,ids:unit.lessons.map(l=>l.id)})),
       titles:Object.fromEntries(units.flatMap(unit=>unit.lessons.map(l=>[l.id,l.title]))),
       start(){stop();setStation(null);setPlaying(null);setSilent(false)},
@@ -120,11 +137,19 @@ export function SpatialEntry() {
       error(){setSilent(true)},
     };
     panel.showModal();
+    // Keep playback in the original click, even when loading 3D takes time.
+    tour.current=createTour(next=>{
+      currentCue.current=next;
+      setGuide(next);
+      preview.current?.syncTour(next);
+    });
+    if(guided) command('start');
     try {
       const {createChapel} = await import('./chapel');
       if (!isCurrent()) return;
       const chapel = createChapel(mount,select,setTurned,windowOptions);
       preview.current = chapel;
+      if(currentCue.current) chapel.syncTour(currentCue.current);
       setMode('preview');
       const session = await pending;
       if (!isCurrent()) return;
@@ -139,22 +164,33 @@ export function SpatialEntry() {
           // Restore a clean browser view, including normal pointer controls.
           chapel.dispose();
           preview.current = createChapel(mount,select,setTurned,windowOptions);
+          if(currentCue.current) preview.current.syncTour(currentCue.current);
           setMode('denied');
         }
       } else if (immersive) setMode('denied');
     } catch {
       if (!isCurrent()) return;
       // Invalidate an outstanding request if the GPU or lazy chunk failed.
-      release();
+      ++attempt.current;
+      const session=active.current;
+      active.current=null;
+      if(session) void session.end().catch(()=>{});
+      preview.current?.dispose();
+      preview.current=null;
       setMode('flat');
     }
   }
 
   return <>
-    <button className="spatial-entry" ref={entry} onClick={open} aria-haspopup="dialog">
+    <button className="spatial-entry" onClick={e=>open(e.currentTarget)} aria-haspopup="dialog">
       <svg viewBox="0 0 30 24" width="26" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
         <path d="M3 8Q4 4 15 4t12 4q3 10-3 11c-4 1-5-4-9-4s-5 5-9 4Q0 18 3 8Z"/><path d="M7 9q2-1.6 6-1.6" strokeLinecap="round"/>
       </svg>{labels.entry}
+    </button>
+    <button className="home-tour" lang="en" onClick={e=>open(e.currentTarget,true)} aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/><path d="M10 8v8l6-4z" fill="currentColor" strokeLinejoin="round"/>
+      </svg>Guided tour{locale==='en'?'':' · EN'}
     </button>
     {createPortal(<dialog ref={dialog} className="spatial-chapel" aria-label={labels.title}
       onCancel={e=>{e.preventDefault(); close()}} onKeyDown={e=>{
@@ -162,13 +198,32 @@ export function SpatialEntry() {
       }}>
       <div className="chapel-surface" ref={surface} />
       {mode==='flat' && <div className="chapel-plates" aria-hidden="true">
-        {['gospel','consecration','gifts'].map(id=><img key={id} alt="" src={import.meta.env.BASE_URL+'windows/'+id+'.webp'}/>)}
+        {(guide?[-1,0,1].map(offset=>units.flatMap(u=>u.lessons)[(guide.index+offset+28)%28].id):['gospel','consecration','gifts']).map(id=><img key={id} alt="" src={import.meta.env.BASE_URL+'windows/'+id+'.webp'}/>)}
       </div>}
       <div className="chapel-bar">
-        <h2>{labels.title}</h2>
+        <h2>{guide?'Through Sacred Light':labels.title}</h2>
         <button onClick={close}>{labels.exit} <span aria-hidden="true">×</span></button>
       </div>
       <div className="chapel-dock">
+        {guide ? <div className="tour-console" lang="en">
+          <div className="tour-heading" aria-live="polite">
+            <small>Part {guide.part+1} of 4 · {guide.chapter}</small>
+            <strong>{guide.complete?'Tour complete':String(guide.index+1).padStart(2,'0')+' / 28   ·   '+units.flatMap(u=>u.lessons)[guide.index].title}</strong>
+          </div>
+          <div className="tour-track" aria-hidden="true">{Array.from({length:28},(_,i)=><i key={i} className={i<=guide.index?'lit':''}/>)}</div>
+          {guide.error && <p role="alert">The recording couldn’t load. Select Retry.</p>}
+          {reading && <div className="tour-script" key={guide.index}>{guide.text}</div>}
+          <div className="tour-row">
+            <button disabled={!guide.index} aria-label="Previous window" onClick={()=>command('previous')}>‹</button>
+            <button className="tour-toggle" onClick={()=>command('toggle')}>{guide.complete?'Replay':guide.error?'Retry':guide.playing?'Pause':'Resume'}</button>
+            <button disabled={guide.index===27} aria-label="Next window" onClick={()=>command('next')}>›</button>
+            <button onClick={()=>command('stop')}>End tour</button>
+          </div>
+          <div className="tour-links">
+            <button aria-pressed={reading} onClick={()=>setReading(!reading)}>{reading?'Hide script':'Read along'}</button>
+            {(mode==='preview'||mode==='denied') && <button onClick={()=>preview.current?.recenter()}>Face window</button>}
+          </div>
+        </div> : <>
         {station && <div className="spatial-transcript" aria-live="polite">
           <h3>{labels[station]}</h3><p>{transcript(station)} {silent && labels.silent}</p>
         </div>}
@@ -177,10 +232,14 @@ export function SpatialEntry() {
           <span aria-hidden="true">{pane.playing?'Ⅱ':'▶'}</span>{pane.title} · EN {silent && labels.silent}
         </button>}
         <div className="chapel-choices">
+          {mode!=='loading' && <button className="tour-entry" lang="en" onClick={()=>command('start')}>
+            <span aria-hidden="true">▶</span> Guided tour{locale==='en'?'':' · EN'}
+          </button>}
           {(['ambo','altar'] as const).map(place=><button key={place} aria-pressed={station===place}
             onClick={()=>select(place)}>{locale==='en' && <span aria-hidden="true">{playing===place?'Ⅱ':'▶'}</span>}{labels[place]}</button>)}
           {turned && <button aria-label={labels.center} onClick={()=>preview.current?.reset()}>⟲</button>}
         </div>
+        </>}
       </div>
     </dialog>,document.body)}
   </>;

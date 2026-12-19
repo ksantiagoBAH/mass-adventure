@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
-type Target = 'ambo' | 'altar' | 'exit';
+import type {TourAction,TourState} from './tour';
+type Target = 'ambo' | 'altar' | 'exit' | 'guide';
 const eye = new THREE.Vector3(0, 1.5, 0);
 
 // These surfaces stay in the chapel, independent of head movement. HTML buttons
@@ -9,11 +10,16 @@ export function addHeadsetUI(
   scene: THREE.Scene,
   renderer: THREE.WebGLRenderer,
   session: XRSession,
-  labels: Record<Target, string>,
-  onPick: (target: Target) => void,
+  labels: Record<Exclude<Target,'guide'>, string>,
+  onPick: (target: Exclude<Target,'guide'>) => void,
+  command:(action:TourAction)=>void,
   windowHit: (ray:THREE.Raycaster)=> string | null,
   playWindow: (id:string)=>void,
 ) {
+  const controls=new THREE.Group();
+  scene.add(controls);
+  let state:TourState|null=null;
+  let heading=0;
   function panel(x: number, y: number, z: number, width: number, height: number, resolution: number) {
     const canvas = document.createElement('canvas');
     canvas.width = resolution;
@@ -28,7 +34,7 @@ export function addHeadsetUI(
     mesh.position.set(x, y, z);
     mesh.lookAt(eye);
     mesh.updateMatrixWorld();
-    scene.add(mesh);
+    controls.add(mesh);
 
     function draw(text: string, button?: Target) {
       mesh.visible = !!text;
@@ -79,12 +85,22 @@ export function addHeadsetUI(
   }
 
   const buttons = {
+    guide: panel(-.395,.49,-2.60,.79,.19,768),
     ambo: panel(-1.17, .49, -2.60, .68, .19, 640),
     altar: panel(.38, .49, -2.60, .68, .19, 640),
     exit: panel(1.47, .49, -2.60, .76, .19, 720),
   };
   const keys = Object.keys(buttons) as Target[];
-  for (const key of keys) buttons[key].draw(labels[key], key);
+  function renderButtons() {
+    const names=state ? {
+      ambo:'Previous',altar:'Next',exit:'End tour',
+      guide:state.complete?'Replay':state.error?'Retry':state.playing?'Pause':'Resume',
+    } : {...labels,guide:'Guided tour'};
+    for (const key of keys) buttons[key].draw(names[key],key);
+    buttons.altar.mesh.visible=!state || state.index<27;
+    buttons.ambo.mesh.visible=!state || state.index>0;
+  }
+  renderButtons();
   const transcript = panel(0, .40, -1.87, 1.85, .35, 2048);
   transcript.mesh.visible = false;
 
@@ -100,7 +116,8 @@ export function addHeadsetUI(
     const matrix = new THREE.Matrix4().fromArray(pose.transform.matrix);
     ray.ray.origin.setFromMatrixPosition(matrix).add(eye);
     ray.ray.direction.set(0, 0, -1).transformDirection(matrix);
-    for (const key of keys) if (ray.intersectObject(buttons[key].mesh).length) return key;
+    for (const key of keys) if (buttons[key].mesh.visible && ray.intersectObject(buttons[key].mesh).length) return key;
+    if (state) return null;
     if (ray.ray.intersectsBox(ambo)) return 'ambo';
     if (ray.ray.intersectsBox(altar)) return 'altar';
     const id=windowHit(ray);
@@ -118,7 +135,9 @@ export function addHeadsetUI(
   function select(event: XRInputSourceEvent) {
     const source = event.inputSource;
     const key = presses.has(source) ? presses.get(source) : hit(event);
-    if (typeof key==='string') onPick(key);
+    if (key==='guide') command(state?'toggle':'start');
+    else if (typeof key==='string' && state) command(key==='exit'?'stop':key==='ambo'?'previous':'next');
+    else if (typeof key==='string') onPick(key);
     else if (key) playWindow(key.id);
   }
   function end(event: XRInputSourceEvent) {
@@ -131,12 +150,22 @@ export function addHeadsetUI(
   session.addEventListener('selectend', end);
 
   return {
+    tour(next:TourState|null,text:string) {
+      state=next;renderButtons();transcript.draw(text);
+      if(!state) {heading=0;controls.rotation.y=0;controls.updateMatrixWorld(true)}
+    },
+    // Keep the controls still during a pinch. Reposition them only after
+    // the listener has turned away from them, never moving the XR camera.
+    follow(yaw:number) {
+      if(!state || presses.size || Math.cos(yaw-heading)>.85) return;
+      heading=yaw;controls.rotation.y=yaw;controls.updateMatrixWorld(true);
+    },
     caption: (text: string) => transcript.draw(text),
     dispose() {
       session.removeEventListener('selectstart', start);
       session.removeEventListener('select', select);
       session.removeEventListener('selectend', end);
-      presses.clear();
+      presses.clear();controls.removeFromParent();
       for (const key of keys) buttons[key].dispose();
       transcript.dispose();
     },

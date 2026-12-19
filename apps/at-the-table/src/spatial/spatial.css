@@ -1,6 +1,20 @@
 .print-edge .cover-tools {display:flex;align-items:center;gap:10px}
 .print-edge .spatial-entry {gap:8px}
 .print-edge .spatial-entry svg {flex:none}
+.print-edge .cover-tools button {white-space:nowrap}
+.print-edge .home-tour {background:#ffe3a6;color:#172942;border-color:#fff1cf;gap:7px}
+.print-edge .home-tour:hover {background:#fff1d4}
+.chapel-surface::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,#070e1e calc(50% - 1.62 * var(--bay)),transparent calc(50% - 1.12 * var(--bay)),transparent calc(50% + 1.12 * var(--bay)),#070e1e calc(50% + 1.62 * var(--bay)));
+}
+.spatial-chapel:has(.tour-console) .chapel-plates {padding-bottom:min(18vh,165px);overflow:hidden}
+.spatial-chapel:has(.tour-console) .chapel-plates img {width:min(46vw,38vh);flex:none;max-width:none}
+.spatial-chapel:has(.tour-console) .chapel-plates img:nth-child(2) {filter:drop-shadow(0 0 25px #ffcc6455)}
+.spatial-chapel:has(.tour-console) .chapel-plates img:not(:nth-child(2)) {opacity:.34;transform:scale(.87)}
+@media (max-width:1140px) {
+  .print-edge .peal {font-size:0;gap:0;padding:8px 10px}
+}
 @media (max-width:940px) {
   .print-edge .cover-tools {gap:6px}
   .print-edge .cover-tools button {padding:8px 12px;gap:6px}
@@ -10,12 +24,16 @@
   .print-edge:has(.saved-ribbon) .peal {font-size:0;gap:0}
   .print-edge .cover-tools button {padding:8px 10px}
   .print-edge:has(.saved-ribbon) .saved-ribbon {max-width:39%}
-  .print-edge:not(:has(.saved-ribbon)) .beyond {display:flex}
+  .print-edge:has(.saved-ribbon) {flex-direction:column;gap:6px}
+  .print-edge:has(.saved-ribbon) .saved-ribbon {max-width:95%;min-height:36px;padding:5px 12px}
+  .print-edge .cover-tools .peal {gap:0;width:44px;justify-content:center}
+  .print-edge .cover-tools {justify-content:center;width:100%}
 }
 @media (max-width:410px) {
   .print-edge:not(:has(.saved-ribbon)) .beyond {display:none}
   .print-edge .cover-tools {width:100%}
-  .print-edge:not(:has(.saved-ribbon)) .cover-tools {justify-content:space-between}
+  .print-edge .cover-tools button {padding:8px;gap:4px}
+  .print-edge .cover-tools .home-tour svg {display:none}
 }
 html:has(.spatial-chapel[open]) {overflow:hidden}
 dialog.spatial-chapel {
@@ -34,7 +52,7 @@ dialog.spatial-chapel {
 .chapel-bar h2 {font:500 clamp(28px,3.3vw,48px)/1.1 var(--display);color:inherit;letter-spacing:-.028em;margin:0;text-shadow:0 1px 8px #0008}
 .chapel-dock {bottom:0;flex-direction:column;gap:15px;background:linear-gradient(transparent,#030917ad 80%);padding:60px 12px max(24px,env(safe-area-inset-bottom))}
 .chapel-dock>p,.spatial-transcript p {color:inherit;margin:0;text-align:center;text-shadow:0 1px 6px #030917;font:500 clamp(14px,1.25vw,17px)/1.45 var(--sans)}
-.chapel-choices {display:flex;justify-content:center;gap:9px}
+.chapel-choices {flex-wrap:wrap;display:flex;justify-content:center;gap:9px}
 .spatial-chapel button,.spatial-transcript {
   background:#121a2bd9;border:1px solid #ffefcc63;color:#fff7e4;
   box-shadow:0 3px 24px #03081833,inset 0 1px 0 #ffffff18;backdrop-filter:blur(18px);
@@ -48,6 +66,27 @@ dialog.spatial-chapel {
 .spatial-chapel button:focus-visible {outline:3px solid #ffde92;outline-offset:4px}
 .chapel-bar span {font:400 24px/1 var(--sans)}
 .chapel-choices span {font-size:12px}
+.spatial-chapel .tour-entry,.spatial-chapel .tour-toggle {background:#ffe6ac;color:#18243b}
+.tour-console {pointer-events:auto;background:#0c162beb;backdrop-filter:blur(20px);border:1px solid #eac98973;border-radius:25px;padding:16px 20px 3px;width:min(460px,100%);text-align:center;max-height:70dvh;overflow:auto;box-sizing:border-box}
+.tour-heading small {color:#f6d292;letter-spacing:.13em;text-transform:uppercase;font:650 11px/1.5 var(--sans)}
+.tour-heading strong {display:block;font:500 clamp(19px,2vw,25px)/1.1 var(--display);margin:5px 0 13px;color:#fff6de}
+.tour-row,.tour-links,.tour-track {display:flex;gap:8px;justify-content:center;align-items:center}
+.tour-track {gap:3px;margin-bottom:14px}
+.tour-track i {height:5px;flex:1;background:#ffffff38;border-radius:5px}
+.tour-track .lit {background:#ffd381}
+.tour-track :is(i:nth-child(6),i:nth-child(14),i:nth-child(26)){margin-right:6px}
+.tour-console .tour-row button {padding:6px 13px;min-width:44px;min-height:44px;font-size:15px}
+.tour-console .tour-row button[aria-label]{font-size:26px;line-height:1}
+.tour-row button:disabled {opacity:.42}
+.tour-console .tour-links button {background:none;color:#ffe5b3;border:0;box-shadow:none;font-size:13px;padding:4px 12px;min-height:42px}
+.tour-script {text-align:left;white-space:pre-line;max-height:23dvh;overflow:auto;font:400 17px/1.5 var(--sans);padding:4px 8px;margin-bottom:12px}
+@media(max-width:480px) {
+  .tour-console {padding:12px 9px 2px}
+  .tour-console .tour-row button {padding:5px 9px;font-size:14px}
+  .chapel-choices {gap:5px}
+  .spatial-chapel .chapel-choices button {padding:8px 10px;gap:6px}
+  .spatial-chapel:has(.tour-console) h2 {font-size:22px}
+}
 @media(min-width:760px) {
   .chapel-dock .window-action:not(:focus-visible):not(.audio-error) {
     position:absolute;clip-path:inset(50%);width:1px;height:1px;min-height:0;padding:0;overflow:hidden

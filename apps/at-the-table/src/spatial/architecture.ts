@@ -120,6 +120,7 @@ export function buildChapel(scene:T.Scene, invalidate:()=>void, sections:{title:
     const glass=new T.MeshBasicMaterial({map,toneMapped:false});
     const pane=new T.Mesh(lancet(w,h),glass);
     pane.name=id;
+    pane.userData.fullResolution=front;
     pane.position.set(X(.128),y,Z(.128));
     pane.rotation.y=yaw;
     pane.updateMatrixWorld();

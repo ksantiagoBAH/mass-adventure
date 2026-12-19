@@ -25,7 +25,8 @@
     "test:ux": "node scripts/verify-ux.mjs",
     "test:bible": "node scripts/verify-bible.mjs",
     "test:prayer": "node scripts/verify-prayer.mjs",
-    "test:spatial": "node scripts/verify-spatial.mjs"
+    "test:spatial": "node scripts/verify-spatial.mjs",
+    "test:tour": "node scripts/verify-tour.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

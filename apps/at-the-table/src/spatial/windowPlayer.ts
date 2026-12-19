@@ -3,6 +3,7 @@ import recordings from '../generated/narration.json';
 
 type Pane=T.Mesh<T.ShapeGeometry,T.MeshBasicMaterial>;
 export type WindowOptions={
+  command:(action:import('./tour').TourAction)=>void;
   sections:{title:string;ids:string[]}[];
   titles:Record<string,string>;
   start:()=>void;
