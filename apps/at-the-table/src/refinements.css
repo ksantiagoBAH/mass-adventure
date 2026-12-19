@@ -84,71 +84,6 @@ body.themed-app footer .footer-bottom p{font-size:12px;line-height:1.6;margin:0;
 }
 @media print{.site-footer{display:none!important}}
 
-/* Matched day/evening artwork keeps the church framed consistently across themes. */
-.hero-art .church-hero{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain}
-@media(max-width:600px){.hero-art .church-hero{max-height:230px}}
-
-/* A feathered sky shares the page background at every edge. */
-.church-scene{position:relative;isolation:isolate}
-.church-scene .church-hero{position:relative;z-index:1}
-.church-sky{position:absolute;inset:-12% -8% 4%;pointer-events:none;background:radial-gradient(ellipse at 52% 38%,#8ec9ed 0%,#abd8f0 30%,#c8e4f180 56%,transparent 74%);mask-image:radial-gradient(ellipse at 50% 44%,#000 25%,#0009 55%,transparent 74%)}
-.church-sky::before{content:"";position:absolute;top:13%;right:19%;width:13%;aspect-ratio:1;border-radius:50%;background:#ffe9a5;box-shadow:0 0 24px 10px #ffecae70}
-.church-sky::after{content:"";position:absolute;inset:0;opacity:0;background:
- radial-gradient(circle at 24% 27%,#fff5d6 0 1px,transparent 1.8px),
- radial-gradient(circle at 37% 17%,#fff5d6 0 1.3px,transparent 2px),
- radial-gradient(circle at 53% 10%,#fff5d6 0 .8px,transparent 1.5px),
- radial-gradient(circle at 69% 20%,#fff5d6 0 1px,transparent 1.8px),
- radial-gradient(circle at 81% 31%,#fff5d6 0 1.3px,transparent 2px),
- radial-gradient(circle at 16% 43%,#fff5d6 0 .8px,transparent 1.5px),
- radial-gradient(circle at 29% 13%,#fff5d6 0 .7px,transparent 1.4px),
- radial-gradient(circle at 45% 29%,#fff5d6 0 .7px,transparent 1.4px),
- radial-gradient(circle at 62% 30%,#fff5d6 0 .9px,transparent 1.6px),
- radial-gradient(circle at 75% 13%,#fff5d6 0 .7px,transparent 1.4px),
- radial-gradient(circle at 87% 46%,#fff5d6 0 .8px,transparent 1.5px),
- radial-gradient(circle at 11% 30%,#fff5d6 0 .6px,transparent 1.3px)}
-[data-reading-theme="dark"] .church-sky{background:radial-gradient(ellipse at 52% 33%,#263c60 0%,#1d2b438c 42%,#16203440 59%,transparent 74%)}
-[data-reading-theme="dark"] .church-sky::before{display:none}
-[data-reading-theme="dark"] .church-sky::after{opacity:.9}
-/* Full moon uses the sun’s diameter and position to keep theme switching steady. */
-[data-reading-theme="dark"] .church-sky::before{display:block;background:radial-gradient(circle at 31% 28%,#7d817b40 0 7%,#d2d2c780 8% 10%,transparent 12%),radial-gradient(circle at 64% 24%,#7b817740 0 5%,#d7d6c780 6% 8%,transparent 10%),radial-gradient(circle at 72% 61%,#878a7c45 0 8%,#d8d8cb80 9% 11%,transparent 13%),radial-gradient(circle at 38% 76%,#82847845 0 4%,#deddd380 5% 7%,transparent 9%),radial-gradient(ellipse at 29% 52%,#858a7950 0 15%,transparent 26%),radial-gradient(ellipse at 57% 39%,#91958140 0 17%,transparent 29%),radial-gradient(ellipse at 51% 67%,#9d9d8740 0 11%,transparent 23%),radial-gradient(circle at 35% 30%,#fff9e6,#e8e4d6 75%);box-shadow:0 0 24px 10px #eee4bd25}
-
-/* Rise from behind the church as the sky changes from day to night. */
-.church-sky{transition:background 900ms ease}
-.church-sky::before{animation:sunrise 1100ms cubic-bezier(.22,1,.36,1) both}
-.church-sky::after{transition:opacity 900ms ease}
-[data-reading-theme="dark"] .church-sky::before{animation-name:moonrise}
-@keyframes sunrise{from{transform:translateY(150%) scale(.8);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
-@keyframes moonrise{from{transform:translateY(150%) scale(.8);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
-@media(prefers-reduced-motion:reduce){.church-sky,.church-sky::after{transition:none}.church-sky::before{animation:none}}
-/* Two sky layers allow a true crossfade between gradients. */
-.church-scene::before,.church-scene::after{content:"";position:absolute;inset:-12% -8% 4%;pointer-events:none;mask-image:radial-gradient(ellipse at 50% 44%,#000 25%,#0009 55%,transparent 74%);transition:opacity 1100ms ease}
-.church-scene::before{background:radial-gradient(ellipse at 52% 38%,#8ec9ed 0%,#abd8f0 30%,#c8e4f180 56%,transparent 74%);opacity:1}
-.church-scene::after{background:radial-gradient(ellipse at 52% 33%,#263c60 0%,#1d2b438c 42%,#16203440 59%,transparent 74%);opacity:0}
-[data-reading-theme="dark"] .church-scene::before{opacity:0}
-[data-reading-theme="dark"] .church-scene::after{opacity:1}
-.church-scene .church-sky{background:none;z-index:1}
-@keyframes sunrise{from{transform:translate(-25%,340%) scale(.8);opacity:0}35%{opacity:1}to{transform:translate(0,0) scale(1);opacity:1}}
-@keyframes moonrise{from{transform:translate(-25%,340%) scale(.8);opacity:0}35%{opacity:1}to{transform:translate(0,0) scale(1);opacity:1}}
-@media(prefers-reduced-motion:reduce){.church-scene::before,.church-scene::after{transition:none}}
-
-/* A stronger editorial palette gives the light homepage distinct landmarks. */
-body.themed-app[data-reading-theme="light"] header{border-bottom:1px solid #ded8c8}
-[data-reading-theme="light"] .hero h1{color:#243d32}
-body.themed-app[data-reading-theme="light"] .hero .eyebrow{background:#e7eddd;color:#36523d;border:1px solid #ccd6bc}
-[data-reading-theme="light"] .hero .primary{background:var(--read-action);color:var(--read-on-action);box-shadow:0 4px 12px #294c3a20}
-[data-reading-theme="light"] .hero .primary:hover{background:var(--read-action-hover)}
-[data-reading-theme="light"] .resume-card{background:var(--read-action);border:1px solid #294c3a;border-left:4px solid #c3a461;box-shadow:0 8px 24px #294c3a18;color:#fffdf5;padding-top:26px;padding-bottom:26px}
-[data-reading-theme="light"] .resume-card h2{color:#fffdf5}
-[data-reading-theme="light"] .resume-card p{color:#dce4d7}
-[data-reading-theme="light"] .resume-card .eyebrow{color:#e8cb87}
-[data-reading-theme="light"] .resume-card .primary{background:#f5edda;color:#294232}
-[data-reading-theme="light"] .resume-card .primary:hover{background:#fffaf0}
-[data-reading-theme="light"] .home-shortcuts button{background:var(--read-sage);border-color:var(--read-line);box-shadow:none;padding-top:28px;padding-bottom:28px;color:#294232}
-[data-reading-theme="light"] .home-shortcuts button:nth-child(2){background:var(--read-sand);border-color:var(--read-sand-line);color:#59432e}
-[data-reading-theme="light"] .home-shortcuts button small{color:#475645}
-[data-reading-theme="light"] .home-shortcuts button:nth-child(2) small{color:#665441}
-[data-reading-theme="light"] .home-shortcuts button svg{box-sizing:content-box;padding:10px;border-radius:50%;background:#ffffff70}
-[data-reading-theme="light"] .home-shortcuts button:hover{box-shadow:0 6px 20px #343b2b12}
 body.themed-app[data-reading-theme="light"] footer.site-footer{background:var(--read-footer);border-top-color:var(--read-footer-line)}
 [data-reading-theme="light"] .site-footer .footer-flourish{opacity:.8}
 @media(max-width:600px){[data-reading-theme="light"] .home-shortcuts button{padding-top:22px;padding-bottom:22px}}
@@ -163,30 +98,5 @@ body.themed-app .audio-player{border:1px solid var(--read-line)}
 body.themed-app :is(.audio-play,.next-lesson):hover{background:var(--read-action-hover);color:var(--read-on-action)}
 body.themed-app[data-reading-theme="light"] .reference-prayers>details[open]{border-color:var(--read-action)}
 body.themed-app[data-reading-theme="light"] .reference-prayers>details[open]>summary{background:var(--read-soft)}
-
-/* Full-size engraved line art, with a separate column to protect the lesson copy. */
-.reading-hero{padding-right:275px}
-.lesson-vignette{position:absolute;top:35px;right:0;display:block;width:260px;height:300px;pointer-events:none;color:var(--read-gold);opacity:.8}
-.lesson-vignette .vignette-frame{opacity:.48}
-.lesson-vignette .vignette-fill{fill:none}
-.lesson-vignette .vignette-gold{stroke:var(--read-gold)}
-.lesson-vignette .vignette-flame{fill:var(--read-wash);fill-opacity:.4}
-@media(min-width:1100px){.reading-hero{padding-right:300px}.lesson-vignette{width:285px;height:330px}}
-@media(max-width:650px){.reading-hero{padding-right:0}.lesson-vignette{position:static;width:210px;height:210px;margin:10px auto 24px;opacity:.8}}
-
-/* Finished frames and delicate engraved details, with breathing room at the edges. */
-.lesson-vignette{overflow:visible}
-.lesson-vignette .vignette-fill{fill:var(--read-wash);fill-opacity:.25}
-.lesson-vignette .vignette-detail{opacity:.7}
-.lesson-vignette .vignette-frame{opacity:.6}
-
-/* Jewel glass, painted details and thick lead lines inspired by parish windows. */
-.lesson-vignette.stained-glass{opacity:1;filter:drop-shadow(0 5px 6px #243d3225)}
-.stained-glass .glass-stone{fill:#c9bfa9;stroke:#8b806b;stroke-width:.6}
-.stained-glass .glass-masonry{stroke:#8b806b;stroke-width:.65;opacity:.75}
-.stained-glass .glass-frame{stroke:#5d5344;stroke-width:1;fill:none}
-.stained-glass .glass-symbol{stroke:#20292d;fill:none}
-[data-reading-theme="dark"] .lesson-vignette.stained-glass{filter:drop-shadow(0 0 12px #64b8d52b) drop-shadow(0 5px 6px #00000040)}
-[data-reading-theme="dark"] .stained-glass .glass-stone{fill:#8f8879;stroke:#5c574d}
 
 .mass-map .resume-card{width:100%;margin:0 0 28px}

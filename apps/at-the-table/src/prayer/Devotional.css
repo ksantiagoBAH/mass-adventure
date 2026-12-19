@@ -1,0 +1,111 @@
+/* Keep the lancets in a single row above the embedded reader. */
+body.themed-app .prayer-space {
+  max-width: 1440px;
+  padding: clamp(16px, 2vw, 30px) clamp(14px, 4vw, 64px) 0;
+  gap: 0;
+  color: var(--ink);
+}
+.prayer-space .prayer-space-heading { margin-bottom: 16px; }
+.prayer-space .prayer-space-heading .eyebrow {
+  font: 700 10px/1.5 var(--sans);
+  letter-spacing: .15em;
+  color: var(--cinnabar);
+}
+.prayer-space .prayer-space-heading h1 {
+  font: 400 clamp(30px, 3.4vw, 48px)/1.08 var(--display);
+  letter-spacing: -.04em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.prayer-space .prayer-fullscreen-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font: 600 13px/1.45 var(--sans);
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-underline-offset: .3em;
+  text-decoration-color: var(--gilt);
+}
+.prayer-space .prayer-fullscreen-link span { font-size: 18px; }
+.prayer-space .prayer-language-note {
+  color: var(--muted-ink);
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+body.themed-app .prayer-space .prayer-tabs {
+  border-block: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+body.themed-app .prayer-space .prayer-tabs button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.4vw, 22px);
+  text-wrap: balance;
+  min-width: 0;
+  padding: 10px 6px;
+  font: 500 clamp(16px, 1.45vw, 21px)/1.15 var(--display);
+  color: var(--ink);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+}
+body.themed-app .prayer-space .prayer-tabs button:is(:hover,[aria-current]) {
+  color: var(--cinnabar);
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.prayer-space .prayer-tabs .lancet {
+  flex: none;
+  width: clamp(54px, min(7vw, 9dvh), 88px);
+}
+.prayer-space .prayer-tabs .lancet::after {
+  box-shadow: inset 0 -2px 5px #0b0b2645;
+}
+.prayer-space .prayer-tabs button:is(:hover,:focus-visible,[aria-current]) .lancet {
+  filter: brightness(1.09) saturate(1.09);
+}
+.prayer-space .prayer-tabs button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+}
+.prayer-space .prayer-tabs button[aria-current]::after { transform: scaleX(1); }
+.prayer-space .prayer-frame {
+  background: var(--paper);
+  border: 0;
+  border-radius: 0;
+  flex: 1 0 520px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prayer-space .prayer-tabs .lancet { transition: filter .28s ease; }
+  .prayer-space .prayer-tabs button::after { transition: transform .38s cubic-bezier(.18,.86,.3,1); }
+}
+@media (max-width: 700px) {
+  .prayer-space .prayer-space-heading { margin-bottom: 10px; }
+  .prayer-space .prayer-space-heading .eyebrow { font-size: 9px; letter-spacing: .09em; }
+  .prayer-space .prayer-space-heading h1 { font-size: clamp(23px, 6.4vw, 30px); }
+  .prayer-space .prayer-space-heading .prayer-fullscreen-link { font-size: 11px; max-width: 84px; gap: 3px; white-space: normal; }
+  body.themed-app .prayer-space .prayer-tabs button {
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 9px 3px;
+    font: 600 12px/1.3 var(--sans);
+    text-wrap: balance;
+    gap: 5px;
+  }
+  .prayer-space .prayer-tabs .lancet { width: clamp(44px, min(14vw, 7dvh), 64px); }
+}

@@ -1,0 +1,267 @@
+/* A folio for the Mass and a bound collection for the Bible. */
+.study .editorial-layout,
+.bible-lesson.page {
+  --read-paper: var(--paper);
+  --read-surface: color-mix(in srgb, var(--paper) 96%, var(--ink));
+  --read-ink: var(--ink);
+  --read-muted: var(--muted-ink);
+  --read-line: var(--line);
+  --read-sand-line: var(--line);
+  --read-soft: color-mix(in srgb, var(--paper) 91%, var(--ink));
+  --read-wash: color-mix(in srgb, var(--paper) 88%, var(--gilt));
+  --read-gold: var(--cinnabar);
+  --read-action: var(--ink);
+  --read-action-hover: var(--cinnabar);
+  --read-on-action: var(--paper);
+  --read-on-ink: var(--paper);
+  --read-serif: var(--display);
+  --read-sans: var(--sans);
+  --read-pill: 5px;
+  --read-radius: 4px;
+  font-family: var(--sans);
+  color: var(--ink);
+}
+
+/* The contents in the margin keep their place as a reader moves through a rite. */
+.study .lesson-rail {
+  padding-top: 22px;
+  border-top: 3px double var(--line);
+}
+.study .lesson-rail h2 {
+  margin: 9px 0 22px;
+  font-size: 29px;
+  letter-spacing: -.025em;
+}
+.study .lesson-rail > p {
+  font: italic 18px/1.35 var(--display);
+  margin-top: 24px;
+}
+.study .reading-list li { margin: 0; border-bottom: 1px solid var(--line); }
+.study .reading-list button { border-radius: 0; padding: 11px 8px; gap: 8px; }
+.study .reading-list button[aria-current] { background: var(--ink); color: var(--paper); }
+.study .reading-list button[aria-current] .list-number { color: inherit; }
+.study .list-number { font-variant-numeric: tabular-nums; color: var(--cinnabar); }
+.study .lesson-sheet { background: var(--paper); border-radius: 8px; }
+.study .hero-tools { margin-bottom: 16px; }
+.study .hero-tools .reading-kicker { display: flex; align-items: center; gap: 12px; }
+.study .lesson-folio {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 45px;
+  padding-top: 3px;
+  color: var(--paper);
+  background: var(--cinnabar);
+  font: 21px/1 var(--display);
+  letter-spacing: -.035em;
+  border-radius: 50% 50% 0 0;
+  outline: 1px solid var(--gilt);
+  outline-offset: 3px;
+  margin: 4px;
+}
+.study .reading-hero { padding-top: 4px; }
+.study .lesson-experience .reading-hero h1 {
+  line-height: 1;
+  letter-spacing: -.04em;
+  font-size: clamp(42px, 5.2vw, 72px);
+  max-width: none;
+  color: var(--ink);
+}
+.study .lesson-experience .reading-meta { margin: 10px 0 16px; }
+.study .reader-text-size button,
+.study .text-size button {
+  font-family: var(--display);
+  font-size: 17px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.study .text-size { background: transparent; gap: 5px; padding: 0; }
+.study .audio-player {
+  border-block: 1px solid var(--line);
+  border-inline: none;
+  background: none;
+  box-shadow: none;
+  padding: 5px 0;
+  border-radius: 0;
+}
+.study .audio-play { border-radius: 4px; padding: 10px 14px; }
+.study .voice-caption { margin: 8px 0 0; color: var(--muted-ink); }
+.study .journey-tracker { border-bottom: 3px double var(--line); }
+.study .tracker-meta { font-weight: 600; }
+.study .tracker-stops .current i { border-radius: 0; transform: rotate(45deg); }
+.study .tracker-stops .current .line-icon { transform: rotate(-45deg); }
+.study .question-number { font: italic 23px/1.25 var(--display); }
+.study .editorial-content { margin-inline: auto; }
+.study .lesson-experience .guiding-question h3 {
+  font-size: clamp(25px, 2.4vw, 34px);
+  letter-spacing: -.025em;
+  line-height: 1.14;
+  margin-bottom: 12px;
+}
+.study .guiding-question:not(:first-child) {
+  border-top: 1px solid var(--line);
+  padding-top: 25px;
+}
+.study .lesson-experience .guiding-question p,
+.study .practice-guidance {
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: calc(1.35rem * var(--prayer-scale, 1));
+  line-height: 1.54;
+}
+.study .lesson-experience .guiding-question .checklist-intro {
+  font: 15px/1.55 var(--sans);
+  color: var(--muted-ink);
+}
+.study .practice-guidance li { padding-left: .25em; }
+.study .practice-guidance li::marker { content: "✦ "; font-size: .72em; }
+.study .lesson-experience .prayer-center {
+  border-block: 4px double var(--gilt);
+  border-radius: 0;
+  background: var(--read-wash);
+  box-shadow: none;
+}
+.study .spoken-line .speaker { color: var(--cinnabar); font-weight: 700; }
+.study .lesson-experience .spoken-line[data-active=true] { background: var(--paper); }
+.study .lesson-experience .editorial-navigation { border-top: 1px solid var(--line); }
+.study .editorial-navigation .next-lesson { background: var(--ink); color: var(--paper); }
+.study .editorial-navigation .completion-button { color: var(--ink); }
+.study .editorial-navigation button { border-radius: 5px; }
+
+/* The frontispiece opens onto a sequence of individual clothbound volumes. */
+.bible-lesson .bible-hero { align-items: center; padding-top: 0; }
+.bible-lesson .bible-hero h1 {
+  font: 400 clamp(47px, 6vw, 86px)/1.02 var(--display);
+  letter-spacing: -.045em;
+}
+.bible-lesson .bible-hero h1 em { font-style: italic; }
+.bible-lesson .bible-hero-art { display: block; padding: 0; background: none; }
+.scripture-plate { display: block; width: 100%; max-width: 410px; margin: auto; }
+.bible-lesson .bible-hero-seal { font-size: 10px; line-height: 1.5; font-weight: 700; }
+.bible-lesson .bible-numbers strong { font-size: 34px; }
+.bible-lesson .bible-numbers span { font-size: 12px; }
+.bible-lesson .bible-intro {
+  padding-inline: 0;
+  background: transparent;
+  border-inline: 0;
+  border-block: 3px double var(--line);
+  border-radius: 0;
+}
+.bible-lesson .bible-intro > p { font: 20px/1.45 var(--display); }
+body.themed-app .bible-lesson .bible-modes button {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  line-height: 1.4;
+}
+body.themed-app .bible-lesson .bible-modes button[aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.bible-lesson .bible-shelf-filters button {
+  font-size: 12px;
+  background: transparent;
+  border-radius: 0;
+  border-width: 0 0 2px;
+  padding: 7px 10px;
+}
+.bible-lesson .bible-shelf-filters button[aria-pressed=true] {
+  background: transparent;
+  border-bottom-color: currentColor;
+  color: var(--cinnabar);
+  font-weight: 700;
+}
+.bible-lesson .bible-shelf {
+  margin: 0 0 38px;
+  padding: 8px 0 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.bible-lesson .bible-shelf-heading h2 {
+  color: var(--ink);
+  font-size: clamp(28px, 3.5vw, 40px);
+  letter-spacing: -.035em;
+}
+.bible-lesson .bible-shelf-heading .bible-art { stroke-width: 1.65px; }
+.bible-lesson .bible-shelf-heading .eyebrow { font-size: 10px; }
+.bible-lesson .bible-books {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 18px 12px;
+  padding: 0 0 20px;
+  border-bottom: 3px double var(--line);
+}
+.bible-lesson .bible-book {
+  width: 100%;
+  min-height: 190px;
+  border-radius: 3px 6px 6px 3px;
+  padding: 19px 12px 16px 19px;
+  box-shadow: 1px 2px 0 #e0c994, 2px 3px 0 #fff6e2, 3px 4px 0 #8f7551, 4px 8px 10px #131e3715;
+  border: 1px solid #181c351f;
+  background: linear-gradient(95deg,#0002 2%,#fff1 5%,#0001 8%,transparent 25%),
+    repeating-linear-gradient(79deg,#fff0 0 2px,#fff1 2px 2.5px),#17365d;
+  transform: none;
+}
+.bible-lesson .bible-shelf:nth-of-type(3n+2) .bible-book { background-color: #803c29; }
+.bible-lesson .bible-shelf:nth-of-type(3n) .bible-book { background-color: #254b47; }
+.bible-lesson .bible-book::before {
+  content: "";
+  position: absolute;
+  inset: 7px 6px 7px 14px;
+  border: 1px solid #ebc47788;
+  pointer-events: none;
+}
+.bible-lesson .bible-book > strong {
+  color: #fff8e6;
+  font: 19px/1.1 var(--display);
+  hyphens: auto;
+  letter-spacing: -.01em;
+}
+.bible-lesson .bible-book .book-mark { line-height: 1; font-size: 21px; }
+.bible-lesson .book-discover { font-size: 11px; }
+.bible-lesson .bible-book.explored .book-mark { color: #fff; }
+.bible-lesson .bible-book.explored::before { border: 3px double #f7c364; }
+.bible-lesson .bible-game, .bible-lesson .bible-book-dialog {
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  border-block: 4px double var(--gilt);
+  border-radius: 0;
+}
+.bible-lesson .bible-book-dialog h2 {
+  font-size: clamp(42px, 5vw, 58px);
+  letter-spacing: -.04em;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.bible-lesson .bible-book-dialog .bible-art { margin: 0 0 12px; }
+.bible-lesson .bible-book-dialog .bible-book-summary { font: 21px/1.55 var(--display); }
+.bible-lesson .bible-book-dialog::backdrop { background: #0a1838b3; backdrop-filter: blur(4px); }
+@media (prefers-reduced-motion: no-preference) {
+  .bible-lesson .bible-book:is(:hover,:focus-visible) {
+    transform: translateY(-7px) rotate(-1deg);
+    box-shadow: 2px 4px 0 #d6b778, 3px 5px 0 #fff6e2, 4px 6px 0 #826849, 6px 15px 16px #131e3726;
+  }
+}
+@media (max-width: 650px) {
+  .study .lesson-experience .reading-hero h1 { font-size: clamp(35px, 10vw, 46px); }
+  .study .guiding-question { gap: 9px; }
+  .study .lesson-experience .guiding-question p, .study .practice-guidance {
+    font-size: calc(1.19rem * var(--prayer-scale, 1));
+  }
+  .study .lesson-experience .prayer-center { padding-inline: 12px; }
+  .study .lesson-experience .prayer-heading { flex-wrap: wrap; }
+  .bible-lesson .bible-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .bible-lesson .bible-hero h1 { font-size: clamp(42px, 11vw, 56px); }
+  .bible-lesson .bible-numbers { justify-content: space-between; gap: 12px; }
+  .bible-lesson .bible-numbers span { display: grid; gap: 4px; text-align: center; font-size: 10px; }
+  .bible-lesson .scripture-plate { max-width: 228px; }
+  .bible-lesson .bible-hero-seal { display: none; }
+  .bible-lesson .bible-books { grid-template-columns: repeat(auto-fill,minmax(105px,1fr)); }
+  .bible-lesson .bible-book { min-height: 156px; padding: 16px 10px 12px 17px; }
+  .bible-lesson .bible-book > strong { font-size: 16px; }
+}

@@ -1,0 +1,88 @@
+/* Keep the reveal and the frame separate so a single plate works at both sizes. */
+.study .lesson-experience .reading-hero {
+  --window-width:clamp(220px,23vw,258px);
+  min-height:calc(var(--window-width) * 1.38 + 18px);
+  padding-right:calc(var(--window-width) + 36px);
+}
+.reading-hero .glass-open {
+  position:absolute;right:5px;top:0;width:var(--window-width);
+  padding:0;background:none;cursor:zoom-in;display:block;
+  filter:drop-shadow(0 8px 9px #0b173025);
+}
+[data-reading-theme=dark] .glass-open {filter:drop-shadow(0 0 24px #6961c94d)}
+.lancet {
+  --arch:polygon(0 100%,0 28%,.4% 24.6%,1.5% 21.5%,3.3% 18.6%,6% 15.7%,9.4% 13%,13.7% 10.4%,18.9% 8%,25.1% 5.8%,32.3% 3.7%,40.6% 1.8%,50% 0,59.4% 1.8%,67.7% 3.7%,74.9% 5.8%,81.1% 8%,86.3% 10.4%,90.6% 13%,94% 15.7%,96.7% 18.6%,98.5% 21.5%,99.6% 24.6%,100% 28%,100% 100%);
+  position:relative;display:block;aspect-ratio: .738; width:100%;isolation:isolate;
+  clip-path:var(--arch);background:linear-gradient(112deg,#70512e,#e4c384 23%,#756340 35%,#bda275 58%,#614222 79%,#e5c580);
+}
+.lancet::before,.lancet::after,.lancet img {
+  position:absolute;clip-path:var(--arch);display:block;inset:1.2% 1.5% 1.1%;
+  width:97%;height:97.7%;
+}
+.lancet::before {content:"";background:#1a1717}
+.lancet img,.lancet::after {inset:2.1% 2.8% 2%;width:94.4%;height:95.9%;object-fit:cover;object-position:center}
+.lancet::after {content:"";box-shadow:inset 0 -4px 13px #0b0b2690;pointer-events:none}
+.glass-zoom {
+  position:absolute;bottom:-7px;right:-8px;background:#112443;color:#fff1d5;border:1px solid #ecc783;
+  display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+}
+.glass-zoom svg {width:21px;height:21px}
+body.themed-app .glass-open:is(:hover,:focus-visible) .glass-zoom {background:#9a381a}
+body.themed-app .glass-open:focus-visible {outline-offset:9px}
+html:has(.glass-gallery[open]) {overflow:hidden}
+dialog.glass-gallery {
+  margin:auto;width:min(1100px,96vw);max-width:none;max-height:96dvh;overflow-y:auto;
+  border:1px solid #bb976568;color:#fff3da;background:#09152a;padding:0;
+  box-shadow:0 40px 120px #0008;overscroll-behavior:contain;
+  --glass-gold:#ebbd73;--glass-soft:#d3d9e5;
+}
+.glass-gallery::backdrop {background:#020812e8;backdrop-filter:blur(10px)}
+.glass-exhibit {
+  position:relative;display:grid;align-items:center;grid-template-columns:1.2fr 1fr;gap:6%;
+  padding:clamp(20px,4vh,60px) 5%;background:radial-gradient(ellipse at 27% 50%,#284276 0,transparent 52%);
+}
+.glass-display {touch-action:pan-y pinch-zoom;user-select:none;filter:drop-shadow(0 0 28px #598bdb44)}
+.glass-display .lancet {width:min(100%,61dvh,540px);margin:auto}
+.glass-notes {padding:32px 0}
+.glass-gallery .collection-name {font:600 11px/1.5 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--glass-gold);margin:0 0 38px}
+.glass-gallery .glass-notes .glass-unit {font:italic 550 22px/1.25 var(--display);color:var(--glass-gold);margin:0 0 12px}
+.glass-gallery .glass-notes h2 {font:550 clamp(34px,3.3vw,48px)/1 var(--display);margin:0 0 18px;letter-spacing:-.034em;text-wrap:balance;overflow-wrap:anywhere}
+.glass-gallery .glass-summary {color:var(--glass-soft);font:400 16px/1.6 var(--sans);text-wrap:pretty;margin:0}
+.glass-gallery .glass-controls {display:flex;align-items:center;gap:24px;margin:28px 0 12px}
+.glass-controls span {display:flex;align-items:center;gap:12px;font:500 14px var(--sans);font-variant-numeric:tabular-nums;color:var(--glass-gold)}
+.glass-controls i {width:34px;height:1px;background:#998567}
+.glass-gallery button {display:grid;place-items:center;background:transparent;color:#fff1d5;width:46px;height:46px;
+  border-radius:50%;border:1px solid #bda2758c;font:400 22px/1 var(--sans);padding:0}
+.glass-gallery .glass-close {position:absolute;top:14px;right:14px;z-index:1;font-size:28px}
+.glass-gallery button:hover {color:#0d1d36;background:var(--glass-gold)}
+body.themed-app .glass-gallery .glass-link {display:inline-flex;align-items:center;color:var(--glass-gold);font:600 15px var(--sans);min-height:44px}
+body.themed-app .glass-gallery :is(a,button):focus-visible {outline-color:var(--glass-gold)}
+@media (max-width:650px) {
+  .study .lesson-experience .reading-hero {padding-right:0;min-height:0}
+  .reading-hero .glass-open {position:relative;right:auto;margin:22px auto 26px;width:clamp(158px,53vw,232px)}
+}
+@media(max-width:750px) {
+  .glass-gallery .glass-exhibit {display:flex;flex-direction:column;gap:20px;padding:22px 5% 24px;background:radial-gradient(ellipse at 50% 30%,#284276,transparent 50%)}
+  .glass-display {width:min(73vw,36dvh,350px)}
+  .glass-gallery .collection-name {display:none}
+  .glass-gallery .glass-close {top:8px;right:8px;background:#09152acc}
+  .glass-notes {text-align:center;padding:0;display:flex;flex-direction:column;align-items:center}
+  .glass-gallery .glass-notes .glass-unit {font-size:19px;margin-bottom:6px}
+  .glass-gallery .glass-notes h2 {font-size:clamp(27px,7vw,40px);margin-bottom:10px}
+  .glass-gallery .glass-summary {font-size:14px;line-height:1.45;text-wrap:balance}
+  .glass-gallery .glass-controls {order:-1;margin:0 0 14px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .glass-open:hover {transform:translateY(-3px)}
+  .glass-gallery[open] .lancet {animation:illuminate .45s ease-out}
+  @keyframes illuminate {from {filter:brightness(.55);transform:translateY(5px)}}
+}
+@media print { .glass-zoom {display:none} }
+
+@media(min-width:751px){
+  .glass-gallery .glass-notes {display:grid;grid-template-rows:auto minmax(258px,auto) auto 48px;align-content:center}
+  .glass-gallery .glass-controls {margin-top:12px}
+}
+@media(min-width:651px) and (max-width:760px) {
+  .study .lesson-experience .reading-hero { --window-width:190px; }
+}

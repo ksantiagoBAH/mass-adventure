@@ -20,6 +20,8 @@
     "generate:icons": "node scripts/generate-icons.mjs",
     "test:polish": "node scripts/verify-polish.mjs",
     "test:tagalog": "node scripts/verify-tagalog.mjs",
+    "test:glass": "node scripts/verify-glass.mjs",
+    "test:print": "node scripts/verify-print.mjs",
     "test:ux": "node scripts/verify-ux.mjs",
     "test:bible": "node scripts/verify-bible.mjs",
     "test:prayer": "node scripts/verify-prayer.mjs"

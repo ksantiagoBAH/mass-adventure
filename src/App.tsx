@@ -175,20 +175,17 @@ export default function App() {
           </span>
         </button>
         <nav aria-label={languageCopy.navigation}>{nav}</nav>
-        <span className="header-note">
-          {ui.headerNote} <span>♡</span>
-        </span>
+        <div className="language-bar">
+          <label className="sr-only" htmlFor="app-language">{languageCopy.label}</label>
+          <select id="app-language" value={language} onChange={e => setLanguage(e.target.value as typeof language)}>
+            {languageOptions.map(option => <option key={option.value} value={option.value} lang={option.value}>{option.label}</option>)}
+          </select>
+        </div>
       </header>
-      <div className="language-bar">
-        <label htmlFor="app-language">{languageCopy.label}</label>
-        <select id="app-language" value={language} onChange={e => setLanguage(e.target.value as typeof language)}>
-          {languageOptions.map(option => <option key={option.value} value={option.value} lang={option.value}>{option.label}</option>)}
-        </select>
-      </div>
-      <main id="main">
+      <main id="main" key={screen}>
         {screen === "home" ? (
           <>
-            <section className="hero">
+            <section className="panorama">
               <div className="hero-copy">
                 <span className="eyebrow">
                   <span>✦</span> {copy.badge}
@@ -207,12 +204,8 @@ export default function App() {
                   <span>♡</span> {copy.homeNote}
                 </span>
               </div>
-              <div className="hero-art">
-                <span className="floating-tag tag-top">{ui.welcomeTag}</span>
+              <div className="panorama-art">
                 <ParishArtwork kind="church" />
-                <span className="floating-tag tag-bottom">
-                  {ui.walkTag} <span>✦</span>
-                </span>
               </div>
             </section>
             <section className="journey-preview">
@@ -221,9 +214,6 @@ export default function App() {
                   <span className="eyebrow small">{ui.journeyEyebrow}</span>
                   <h2>{ui.journeyTitle}</h2>
                 </div>
-                <span className="hand-note">
-                  {ui.discover} <span>↴</span>
-                </span>
               </div>
               <div className="preview-grid">
                 {sections.map((s, i) => (
@@ -325,6 +315,9 @@ export default function App() {
               <Icon name="back" /> {ui.mapBack}
             </button>
             <div className="lesson-heading">
+              <div className="chapter-emblem" aria-hidden="true">
+                <Illustration kind={section.art} alt="" variant={selected} />
+              </div>
               <span className="eyebrow small">
                 {languageCopy.stopLabel} 0{selected + 1} · {section.subtitle}
               </span>
@@ -448,9 +441,14 @@ export default function App() {
                   </h1>
                   <p>{copy.quizIntro}</p>
                 </div>
-                <div className="quiz-card">
+                <div className="quiz-card" key={question}>
                   <span className="question-count">
-                    {phrases.questionCount(question)} <span>✦ ✦ ✦</span>
+                    {phrases.questionCount(question)}
+                    <span className="quiz-steps" aria-hidden="true">
+                      {section.quiz.map((item, i) => (
+                        <i key={item.question} className={i <= question ? "lit" : ""} />
+                      ))}
+                    </span>
                   </span>
                   <h2>{section.quiz[question].question}</h2>
                   <div className="answers">
@@ -504,7 +502,7 @@ export default function App() {
             )}
           </section>
         ) : screen === "stickers" ? (
-          <section className="page">
+          <section className="page collection">
             <div className="page-top">
               <span className="eyebrow small">{ui.stickerEyebrow}</span>
               <h1 ref={heading} tabIndex={-1}>

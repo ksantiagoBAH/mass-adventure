@@ -21,7 +21,7 @@ export default function PartCard({
   useRecording: boolean;
 }) {
   const { ui, phrases, getNarrationText, responsePractice } = useMassContent();
-  const touch = useRef<{ x: number; y: number } | null>(null);
+  const touch = useRef<{ x: number; y: number; time: number; reduced: boolean } | null>(null);
   const text = getNarrationText(part);
   const { speaking, audioMessage, read } = useNarration(text, voice, useRecording ? part.id : undefined);
   return (
@@ -34,20 +34,40 @@ export default function PartCard({
         }
         touch.current =
           e.touches.length === 1
-            ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+            ? { x: e.touches[0].clientX, y: e.touches[0].clientY,
+                time: e.timeStamp,
+                reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches }
             : null;
       }}
-      onTouchCancel={() => {
+      onTouchMove={(e) => {
+        const start = touch.current;
+        if (!start) return;
+        const dx = e.touches[0].clientX - start.x;
+        const dy = e.touches[0].clientY - start.y;
+        if (e.touches.length !== 1 || (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx))) {
+          touch.current = null;
+          e.currentTarget.style.removeProperty("translate");
+          return;
+        }
+        if (!start.reduced && Math.abs(dx) > 8) {
+          const limit = e.currentTarget.clientWidth * 0.22;
+          e.currentTarget.style.translate = `${limit * Math.tanh(dx / limit)}px`;
+        }
+      }}
+      onTouchCancel={(e) => {
+        e.currentTarget.style.removeProperty("translate");
         touch.current = null;
       }}
       onTouchEnd={(e) => {
+        e.currentTarget.style.removeProperty("translate");
         const start = touch.current;
         touch.current = null;
         if (!start || e.changedTouches.length !== 1 || e.touches.length !== 0)
           return;
         const dx = e.changedTouches[0].clientX - start.x;
         const dy = e.changedTouches[0].clientY - start.y;
-        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5)
+        const flick = Math.abs(dx) > 32 && e.timeStamp - start.time < 180;
+        if ((Math.abs(dx) > 65 || flick) && Math.abs(dx) > Math.abs(dy) * 1.5)
           onSwipe(dx < 0 ? 1 : -1);
       }}
     >

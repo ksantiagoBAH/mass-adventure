@@ -1,11 +1,19 @@
 # Homepage church artwork
 
+The At the Table cover uses `glass-day.webp` and `glass-night.webp`. Both are original AI-generated stained-glass interpretations of the hilltop church panoramas below. The quiet sky at left holds the live headline and navigation. The church, road, and horizon stay in place when the theme changes. The sharing preview uses the same daylight artwork. Run `npm run generate:share-card` to refresh it.
+
+## Earlier woodcuts
+
+The original illustrated edition used the generated panoramas `assisi-day.webp` and `assisi-night.webp`. They are imaginary Italian hilltop scenes in the style of a limited-colour woodcut. The night print was generated from the day print to keep the building and horizon registered. Both are compressed locally as WebP. The heading and all controls are live HTML.
+
+## Earlier parish illustrations
+
 Created with the built-in imagegen tool from the user-provided church photograph. WebP exports preserve the generated transparency; the original PNGs remain in the local generated-images library.
 
 - `day.webp`: daylight, unlit blue glass.
 - `night.webp`: matching evening composition, illuminated amber windows.
 
-The homepage selects the image using the app's reading theme. Both assets are 1536 × 1024, so switching themes preserves layout.
+The earlier homepage selects the image using the app's reading theme. Both assets are 1536 × 1024, so switching themes preserves layout.
 
 ## Prompt set
 

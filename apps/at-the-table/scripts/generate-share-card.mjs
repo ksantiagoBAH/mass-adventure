@@ -1,28 +1,31 @@
-import {readFile,writeFile,unlink} from 'node:fs/promises';
-import {pathToFileURL,fileURLToPath} from 'node:url';
-import ts from 'typescript';
-import React from 'react';
-import {renderToStaticMarkup} from 'react-dom/server';
+import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
-const root=new URL('../',import.meta.url);
-const temporary=new URL('src/generated/.share-art.mjs',root);
-let browser;
-try{
- const source=await readFile(new URL('src/Illustration.tsx',root),'utf8');
- await writeFile(temporary,ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText);
- const {Illustration}=await import(pathToFileURL(fileURLToPath(temporary)));
- const art=renderToStaticMarkup(React.createElement(Illustration,{kind:'church',alt:'A welcoming church',scene:true}));
- browser=await chromium.launch({channel:'chrome',headless:true});
- const page=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
- await page.setContent(`<!doctype html><html><head><style>
- *{box-sizing:border-box}body{margin:0;width:1200px;height:630px;background:#f8f5ef;color:#232a3d;padding:62px 72px;font-family:system-ui,-apple-system,sans-serif;position:relative}
- body::after{content:'';position:absolute;inset:24px;border:1px solid #dcd7cd;border-radius:22px;pointer-events:none}
- .label{font-size:19px;letter-spacing:4px;text-transform:uppercase;color:#76541a;font-weight:650;display:flex;align-items:center;gap:14px}.cross{font-family:Georgia,serif;font-size:29px;letter-spacing:0}
- .content{display:grid;grid-template-columns:590px 420px;gap:46px;align-items:center;margin-top:42px}
- h1{font:normal 82px/1.08 Georgia,serif;letter-spacing:-3px;margin:0 0 28px}.tagline{font-size:40px;line-height:1.3;font-weight:500;letter-spacing:-1px;margin:0}.tagline span{color:#76541a}
- .meta{font-size:18px;color:#606573;margin:31px 0 0}.illustration{display:block;width:420px;height:330px}.caption{text-align:center;font-size:17px;color:#606573;margin-top:22px}
- </style></head><body><div class="label"><span class="cross">✦</span> An OCIA companion</div><div class="content"><div><h1>At the Table</h1><p class="tagline">A place to learn.<br/><span>A place to pray.</span></p><p class="meta">Mass · Bible · Rosary &amp; Divine Mercy</p></div><div>${art}<div class="caption">Word · Sacrament · Community</div></div></div></body></html>`);
- await page.evaluate(()=>document.fonts.ready);
- await page.screenshot({path:fileURLToPath(new URL('public/share-card.png',root))});
- console.log('Created public/share-card.png (1200 × 630)');
-}finally{await browser?.close();await unlink(temporary).catch(()=>{})}
+
+const root = new URL('../',import.meta.url);
+async function embed(file, type) {
+  const bytes = await readFile(new URL(file,root));
+  return 'data:'+type+';base64,'+bytes.toString('base64');
+}
+const art = await embed('src/assets/church/glass-day.webp','image/webp');
+const roman = await embed('public/fonts/cormorant-garamond-latin-wght-normal.woff2','font/woff2');
+const italic = await embed('public/fonts/cormorant-garamond-latin-wght-italic.woff2','font/woff2');
+const browser = await chromium.launch({channel:'chrome',headless:true});
+try {
+  const page = await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
+  await page.setContent(`<!doctype html><html><head><style>
+    @font-face {font-family:Cover;src:url("${roman}");font-weight:300 700}
+    @font-face {font-family:Cover;src:url("${italic}");font-weight:300 700;font-style:italic}
+    body {margin:0;color:#0e2b50;padding:92px 74px}
+    img {position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+    small {font:700 18px system-ui;letter-spacing:4px;text-transform:uppercase;color:#93301a}
+    h1 {font:600 122px/1 Cover;margin:28px 0 20px;letter-spacing:-.06em}
+    p {font:italic 560 49px/1.1 Cover;letter-spacing:-.035em;color:#992f16;margin:0}
+  </style></head><body>
+    <img src="${art}" alt=""/>
+    <small>✦ &nbsp;An OCIA companion</small>
+    <h1>At the Table</h1><p>A place to learn.<br>A place to pray.</p>
+  </body></html>`);
+  await page.evaluate(()=>document.fonts.ready);
+  await page.screenshot({path:fileURLToPath(new URL('public/share-card.png',root))});
+} finally {await browser.close()}

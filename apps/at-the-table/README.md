@@ -103,9 +103,9 @@ The initial HTML includes Open Graph and large-image card metadata with an absol
 
 ## Navigation and reading improvements
 
-Each lesson has a shareable URL (`#mass/gloria`); knowledge checks use `#check/gather` (or the corresponding section ID). Refresh and browser Back/Forward restore the selected lesson. The homepage remembers the last visited lesson separately from completion and shows a single Continue reading action in a compact last-lesson card. Existing completion data is retained.
+Each lesson has a shareable URL (`#mass/gloria`); knowledge checks use `#check/gather` (or the corresponding section ID). Refresh and browser Back/Forward restore the selected lesson. The homepage remembers the last visited lesson separately from completion and shows a single Continue reading action as a bookmark on the landscape. Existing completion data is retained.
 
-Search is always visible above the Mass map and includes localized prayer text, participation guidance, notes, and familiar prayer names. Accents are optional. Section cards show their own explored counts. Home also links to **Your first Mass** and a **Prayer quick reference**, which reuse the existing guidance and localized prayer texts.
+Use the search icon or Command/Ctrl + K to search from any page. Search also appears above the Mass map and includes localized prayer text, participation guidance, notes, and familiar prayer names. Accents are optional. Section cards show their own explored counts. Home also links to **Your first Mass** and a **Prayer quick reference**, which reuse the existing guidance and localized prayer texts.
 
 Participation guidance is a plain list. Its explicit entries live in `src/practiceSteps.json`; update the appropriate entries alongside `practice` when editing lesson content. This keeps punctuation inside quoted responses intact. Narration continues to use the original prose, so the current audio manifests remain valid.
 
@@ -113,7 +113,7 @@ Reading text size applies to lesson explanations and prayers and is remembered b
 
 Run `npm run test:ux` against the local server (or set `TEST_URL`). It covers lesson URLs, history, skip-link focus, resume, text-size persistence, quoted guidance, progress, prayer search, all four languages, quick guides, narrow-screen layouts, WCAG checks, and unavailable browser storage. Existing build, lint, lesson, reading, and audio checks remain available.
 
-The homepage introduces the app as a simple guide to the Catholic Mass, with separate entry points for exploring lessons and attending a first Mass. Original SVG branding uses a cross and shared table; the footer repeats that motif with learning links and creator credits. The lesson audio player uses a neutral label without displaying the narrator’s name or accent.
+The illustrated cover has a day and night edition. The theme toggle changes both the landscape and the reading palette. The bells use a brief Web Audio sequence only when pressed. Navigation stops playback. The book illustrations, typefaces and cover are all served locally. Run `npm run test:print` with `TEST_URL` pointing at the adult app to verify bells, search, theme switching and the reading bookmark in Chrome and WebKit.
 
 ## Books of the Bible lesson
 
@@ -137,3 +137,13 @@ Run `npm run test:bible` against the combined preview (`TEST_URL` may override t
 The homepage separates learning paths from prayer devotions. `#prayer/rosary`, `#prayer/chaplet`, `#prayer/mysteries`, and `#prayer/prayers` open the prayer experience within At the Table. The shared navigation remains available; a full-screen link optionally opens the standalone prayer app. The existing Rosary app is embedded from the same origin with `?embedded=1`, hiding its duplicate sidebar/footer while preserving its videos, text, beads, male/female narration, speed controls, and saved position. Changing devotion or leaving the prayer section removes the old frame and its media. Prayer progress uses the same existing `rosary-web:*` storage as the standalone app. There is no copied prayer content or additional backend.
 
 The shared header’s measured height determines the prayer frame’s available viewport space. On short phones, prayer text can scroll inside its reading panel while the meditation video and beads remain visible. Prayer material is currently English; the surrounding landing and navigation are available in the existing four languages. Run `npm run test:prayer` for integration tests in Chromium and WebKit, both themes, and four viewport sizes.
+
+## Stained-glass collection
+
+Each Mass lesson has its own illustrated window in `public/windows/`, named after the lesson ID. The images are original AI-generated depictions of the liturgy and Bible scenes. The text alternatives in `src/glassDescriptions.ts` are available in English, Spanish, Polish, and Tagalog.
+
+The home page, learning paths, Bible shelves, prayer navigation, guides, search results, and knowledge checks use the same arched windows. Eight additional scenes depict Mary with the Rosary, Divine Mercy, an illuminated Bible, adult baptism, Moses, Ruth, Jonah, and Pentecost. These illustrations sit beside descriptive labels. The Mass gallery contains the 28 lesson scenes only.
+
+`src/WindowArt.tsx` selects a 256-pixel preview from `public/windows/small/` or a full-size WebP to suit the display. For a new image, create the matching preview with `cwebp -resize 256 0 -sharp_yuv -q 84 -m 6 public/windows/NAME.webp -o public/windows/small/NAME.webp`. The two home panoramas are documented in `src/assets/church/README.md`.
+
+Select a lesson window to open the gallery. Swipe the artwork or use the arrow keys to move through the collection. Closing the gallery returns to the same lesson. Following the lesson link takes you to the selected scene's lesson. Run `npm run test:glass` with `TEST_URL` set to the adult app's local URL to check all 28 scenes.

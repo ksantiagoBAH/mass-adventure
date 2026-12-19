@@ -7,3 +7,6 @@ import './lesson.css';
 createRoot(document.getElementById('root')!).render(<React.StrictMode><LanguageProvider><App /></LanguageProvider></React.StrictMode>);
 
 import './refinements.css';
+import './Print.css';
+import './ReaderPrint.css';
+import './prayer/Devotional.css';
