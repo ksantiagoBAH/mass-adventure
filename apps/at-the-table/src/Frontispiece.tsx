@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState, type RefObject} from 'react';
 import {useLanguage} from './Language';
+import {SpatialEntry} from './spatial/SpatialEntry';
 import day from './assets/church/glass-day.webp';
 import night from './assets/church/glass-night.webp';
 
@@ -82,7 +83,7 @@ export function Frontispiece({heading,learn,pray,visited,resume}:{
       </div>
     </div>
     <div className="print-edge">
-      <Peal/>
+      <div className="cover-tools"><Peal/><SpatialEntry/></div>
       <button className="beyond" aria-label={copy[locale][3]} onClick={()=>{
         const section=document.getElementById('paths');
         section?.focus({preventScroll:true});

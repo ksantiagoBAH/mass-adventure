@@ -147,3 +147,11 @@ The home page, learning paths, Bible shelves, prayer navigation, guides, search 
 `src/WindowArt.tsx` selects a 256-pixel preview from `public/windows/small/` or a full-size WebP to suit the display. For a new image, create the matching preview with `cwebp -resize 256 0 -sharp_yuv -q 84 -m 6 public/windows/NAME.webp -o public/windows/small/NAME.webp`. The two home panoramas are documented in `src/assets/church/README.md`.
 
 Select a lesson window to open the gallery. Swipe the artwork or use the arrow keys to move through the collection. Closing the gallery returns to the same lesson. Following the lesson link takes you to the selected scene's lesson. Run `npm run test:glass` with `TEST_URL` set to the adult app's local URL to check all 28 scenes.
+
+## Spatial chapel
+
+Select **Spatial** next to the bells on the At the Table home page. The 3D scene and its artwork load on demand. On a desktop or phone, drag to look around or use the arrow keys. Select the ambo or altar to light the corresponding window and read the lesson. English also plays the existing recorded introduction. Exit or Escape returns to the home page.
+
+For a headset test, open a trusted HTTPS deployment in Safari on Apple Vision Pro. A Mac’s loopback address only reaches the Mac. The Spatial button requests a WebXR `immersive-vr` session directly on activation. The viewer stays seated in the sanctuary and can look and pinch the ambo, altar, their labels, or Exit. The interaction uses the target ray provided during selection and requests no continuous hand tracking. If permission is declined, the browser keeps the ordinary 3D view. Browsers without WebGL 2 get a static triptych and the lesson controls.
+
+Run `TEST_URL=http://127.0.0.1:5174/ npm run test:spatial` against the Vite development server. With no override, the test targets the combined preview at port 4197. Check comfort, text size, gaze targets, and audio on a physical headset before treating the experience as device-tested.

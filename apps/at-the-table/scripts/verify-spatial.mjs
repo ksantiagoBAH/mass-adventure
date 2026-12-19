@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+const base = (process.env.TEST_URL || 'http://127.0.0.1:4197/at-the-table/').replace(/\/+$/, '') + '/';
+const browser = await chromium.launch({ channel: 'chrome' });
+try {
+  let canRender = false;
+  for (const immersive of [false, true]) {
+    const page = await browser.newPage({ locale: 'en-US', reducedMotion: 'reduce' });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.addInitScript(supported => {
+      window.xrCalls = [];
+      Object.defineProperty(navigator, 'xr', { configurable: true, value: supported ? {
+        isSessionSupported: async mode => mode === 'immersive-vr',
+        requestSession(mode) {
+          window.xrCalls.push(mode);
+          return Promise.reject(new DOMException('Headset access denied', 'NotAllowedError'));
+        },
+      } : undefined });
+    }, immersive);
+    await page.goto(base + '#home');
+    const entry = page.locator('.spatial-entry');
+    const chapel = page.locator('.spatial-chapel');
+    await entry.waitFor();
+    const webgl = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
+    canRender = webgl;
+    if (immersive) {
+      await entry.focus();
+      // Snapshot before the click stack unwinds, so an awaited request cannot pass.
+      const immediate = await entry.evaluate(button => {
+        button.click();
+        return window.xrCalls.slice();
+      });
+      assert.deepEqual(immediate, ['immersive-vr']);
+    } else {
+      await entry.click();
+    }
+    await chapel.waitFor();
+    if (webgl) await chapel.locator('canvas').first().waitFor();
+    else console.log('WebGL2 unavailable. Checking the accessible chapel controls only.');
+    for (const name of ['Ambo', 'Altar']) {
+      await chapel.getByRole('button', { name, exact: true }).click();
+      await chapel.locator('.spatial-transcript').getByRole('heading', { name, exact: true }).waitFor();
+    }
+    await page.keyboard.press('Escape');
+    await chapel.waitFor({ state: 'hidden' });
+    await page.locator('.spatial-entry:focus').waitFor();
+    assert.deepEqual(await page.evaluate(() => window.xrCalls), immersive ? ['immersive-vr'] : []);
+    assert.deepEqual(errors, []);
+    await page.close();
+    console.log('PASS', immersive ? 'Rejected XR request falls back to preview' : 'Chapel preview', 'and focus return');
+  }
+  if (canRender) await verifyHeadset(browser, base);
+} finally {
+  await browser.close();
+}
+
+// A minimal stereo session checks the actual Three.js render path, the
+// head-relative pinch rays, and both ways of returning to the web page.
+async function verifyHeadset(browser, base) {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    window.xrTest = {frames: 0, ends: 0};
+    WebGL2RenderingContext.prototype.makeXRCompatible = async () => {};
+    delete window.XRWebGLBinding;
+    window.XRWebGLLayer = class {
+      framebufferWidth = 1024;
+      framebufferHeight = 512;
+      framebuffer = null;
+      getViewport(view) {
+        return {x: view.eye === 'left' ? 0 : 512, y: 0, width: 512, height: 512};
+      }
+    };
+    const views = ['left', 'right'].map((eye, i) => ({
+      eye, transform: {matrix: new DOMMatrix().translate(i ? .032 : -.032, 0, 0).toFloat32Array()},
+      projectionMatrix: Float32Array.from([1,0,0,0, 0,1,0,0, 0,0,-1.002,-1, 0,0,-.12,0]),
+    }));
+    class Session extends EventTarget {
+      renderState = {};
+      inputSources = [];
+      enabledFeatures = [];
+      environmentBlendMode = 'opaque';
+      async requestReferenceSpace(space) { window.xrTest.space = space; return {}; }
+      updateRenderState(state) { Object.assign(this.renderState, state); }
+      requestAnimationFrame(fn) {
+        return requestAnimationFrame(t => {
+          window.xrTest.frames++;
+          fn(t, {getViewerPose: () => ({views})});
+        });
+      }
+      cancelAnimationFrame(id) { cancelAnimationFrame(id); }
+      async end() { window.xrTest.ends++; this.dispatchEvent(new Event('end')); }
+    }
+    Object.defineProperty(navigator, 'xr', {configurable: true, value: {
+      isSessionSupported: async () => true,
+      requestSession: async () => (window.testSession = new Session()),
+    }});
+    window.pinch = ([x,y,z]) => {
+      const transform = new DOMMatrix();
+      transform.m31 = -x; transform.m32 = 1.5 - y; transform.m33 = -z;
+      const matrix = transform.toFloat32Array();
+      const inputSource = {targetRaySpace: {}, targetRayMode: 'transient-pointer'};
+      for (const type of ['selectstart','select','selectend']) {
+        window.testSession.dispatchEvent(Object.assign(new Event(type), {
+          inputSource, frame: {getPose: () => ({transform: {matrix}})},
+        }));
+      }
+    };
+  });
+  await page.goto(base + '#home');
+  const entry = page.locator('.spatial-entry');
+  await entry.click();
+  await page.waitForFunction(() => window.xrTest.frames >= 2);
+  assert.equal(await page.evaluate(() => window.xrTest.space), 'local');
+  for (const [name,point] of [
+    ['Ambo',[-1.75,1.03,-3.9]], ['Altar',[.65,.78,-4.5]],
+    ['Ambo',[-1.17,.49,-2.6]], ['Altar',[.38,.49,-2.6]],
+  ]) {
+    await page.evaluate(p => window.pinch(p), point);
+    await page.locator('.spatial-transcript').getByRole('heading', {name,exact:true}).waitFor();
+  }
+  await page.evaluate(() => window.pinch([1.47,.49,-2.6]));
+  await page.locator('.spatial-entry:focus').waitFor();
+  const {ends,frames} = await page.evaluate(() => window.xrTest);
+  assert.equal(ends, 1);
+  await entry.click();
+  await page.waitForFunction(previous => window.xrTest.frames > previous + 1, frames);
+  await page.evaluate(() => window.testSession.end());
+  await page.locator('.spatial-entry:focus').waitFor();
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log('PASS Simulated stereo session, object and label selection, Exit and system end');
+}

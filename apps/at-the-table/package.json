@@ -24,11 +24,13 @@
     "test:print": "node scripts/verify-print.mjs",
     "test:ux": "node scripts/verify-ux.mjs",
     "test:bible": "node scripts/verify-bible.mjs",
-    "test:prayer": "node scripts/verify-prayer.mjs"
+    "test:prayer": "node scripts/verify-prayer.mjs",
+    "test:spatial": "node scripts/verify-spatial.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
@@ -36,6 +38,7 @@
     "@fontsource-variable/nunito": "^5.3.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^5.0.4",
     "eslint": "^10.12.0",
     "globals": "^17.13.0",
