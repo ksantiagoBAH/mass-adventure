@@ -15,11 +15,52 @@ export function addHeadsetUI(
   command:(action:TourAction)=>void,
   windowHit: (ray:THREE.Raycaster)=> string | null,
   playWindow: (id:string)=>void,
+  panes: THREE.Mesh<THREE.ShapeGeometry,THREE.MeshBasicMaterial>[],
 ) {
   const controls=new THREE.Group();
   scene.add(controls);
   let state:TourState|null=null;
-  let heading=0;
+  let heading=0, anchorPending=false;
+  // A stationary triptych at reading distance. Share the chapel's geometry
+  // and textures, including replacements that finish loading after a cue.
+  const glass=new THREE.Group();
+  // Render the guided view after chapel furniture so nearby pews cannot
+  // hide artwork or pinch controls when the visitor turns around.
+  const shade=new THREE.Mesh(new THREE.SphereGeometry(3.5,24,16),
+    new THREE.MeshBasicMaterial({color:0x03091b,side:THREE.BackSide,transparent:true,
+      opacity:.62,depthTest:false,depthWrite:false}));
+  shade.position.copy(eye);
+  shade.renderOrder=100;
+  glass.add(shade);
+  glass.visible=false;
+  controls.add(glass);
+  const shape=panes[0].geometry;
+  shape.computeBoundingBox();
+  const bounds=shape.boundingBox!;
+  const height=bounds.max.y-bounds.min.y;
+  const frames=[-1,0,1].map(side=>{
+    const arch=new THREE.Group();
+    const scale=side ? .49 : .68;
+    arch.position.set(side*1.24,1.64-height*scale/2,side ? -2.39 : -2.28);
+    arch.rotation.y=-side*.44;
+    arch.scale.setScalar(scale);
+    glass.add(arch);
+    function layer(color:number,expand:number,z:number){
+      const material=new THREE.MeshBasicMaterial({color,toneMapped:false,transparent:true,depthTest:false,depthWrite:false});
+      const mesh=new THREE.Mesh(shape,material);
+      mesh.renderOrder=101+arch.children.length;
+      mesh.scale.set(1+expand,1+expand*.72,1);
+      mesh.position.set(0,-expand*.36*height,z);
+      arch.add(mesh);
+      return material;
+    }
+    const outer=layer(0x091325,.103,-.035);
+    const rim=layer(side ? 0x91734a : 0xf2cb78,.077,-.023);
+    const inner=layer(0x12182c,.048,-.012);
+    const art=layer(0xffffff,0,0);
+    art.color.setScalar(side ? .14 : 1.18);
+    return {side,art,dispose(){for(const m of [outer,rim,inner,art]) m.dispose()}};
+  });
   function panel(x: number, y: number, z: number, width: number, height: number, resolution: number) {
     const canvas = document.createElement('canvas');
     canvas.width = resolution;
@@ -28,9 +69,10 @@ export function addHeadsetUI(
     const map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
     const material = new THREE.MeshBasicMaterial({
-      map, transparent: true, depthWrite: false, toneMapped: false,
+      map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
     });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
+    mesh.renderOrder=110;
     mesh.position.set(x, y, z);
     mesh.lookAt(eye);
     mesh.updateMatrixWorld();
@@ -151,14 +193,30 @@ export function addHeadsetUI(
 
   return {
     tour(next:TourState|null,text:string) {
+      if(next && next.index!==state?.index) anchorPending=true;
       state=next;renderButtons();transcript.draw(text);
-      if(!state) {heading=0;controls.rotation.y=0;controls.updateMatrixWorld(true)}
+      glass.visible=!!state && !state.finale;
+      if(!state) {
+        heading=0;anchorPending=false;
+        controls.position.set(0,0,0);controls.rotation.y=0;controls.updateMatrixWorld(true);
+      }
     },
-    // Keep the controls still during a pinch. Reposition them only after
-    // the listener has turned away from them, never moving the XR camera.
-    follow(yaw:number) {
-      if(!state || presses.size || Math.cos(yaw-heading)>.85) return;
-      heading=yaw;controls.rotation.y=yaw;controls.updateMatrixWorld(true);
+    // Place the glass once per cue. Keep it fixed in space during natural
+    // head movements and avoid shifting pinch targets under the user's hand.
+    follow(origin:THREE.Vector3,direction:THREE.Vector3) {
+      if(!state) return;
+      if(glass.visible) for(const {side,art} of frames){
+        const source=panes[(state.index+side+panes.length)%panes.length];
+        art.map=source.material.map;
+      }
+      if(presses.size || Math.hypot(direction.x,direction.z)<.1) return;
+      const yaw=Math.atan2(-direction.x,-direction.z);
+      if(!anchorPending && Math.cos(yaw-heading)>.85) return;
+      anchorPending=false;
+      heading=yaw;
+      controls.position.copy(origin).sub(eye);
+      controls.rotation.y=yaw;
+      controls.updateMatrixWorld(true);
     },
     caption: (text: string) => transcript.draw(text),
     dispose() {
@@ -167,6 +225,8 @@ export function addHeadsetUI(
       session.removeEventListener('selectend', end);
       presses.clear();controls.removeFromParent();
       for (const key of keys) buttons[key].dispose();
+      shade.geometry.dispose();shade.material.dispose();
+      for(const frame of frames) frame.dispose();
       transcript.dispose();
     },
   };

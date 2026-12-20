@@ -27,7 +27,7 @@ export function createChapel(mount:HTMLElement, choose:(place:Station)=>void, on
   let headset:ReturnType<typeof addHeadsetUI>|undefined;
   let yaw=0,pitch=0;
   let guided:TourState|null=null;
-  let lastDirection='',aimYaw=0;
+  let aimYaw=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let turnFrame=0, lightFrame=0;
   const angleBetween=(a:number,b:number)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
@@ -44,11 +44,7 @@ export function createChapel(mount:HTMLElement, choose:(place:Station)=>void, on
         look.ray.origin.setFromMatrixPosition(poseMatrix).add(observer.position);
         look.ray.direction.set(0,0,-1).transformDirection(poseMatrix);
         if(guided) {
-          const facing=Math.atan2(-look.ray.direction.x,-look.ray.direction.z);
-          headset?.follow(facing);
-          const diff=angleBetween(aimYaw,facing);
-          const direction=guided.finale || Math.abs(diff)<.12?'':diff>0?'← Turn left':'Turn right →';
-          if(direction!==lastDirection){lastDirection=direction;updateHeadset()}
+          headset?.follow(look.ray.origin,look.ray.direction);
         } else player.hover(look);
       }
     }
@@ -67,7 +63,7 @@ export function createChapel(mount:HTMLElement, choose:(place:Station)=>void, on
     if(!guided){headset?.tour(null,'');return}
     const title=options.titles[interior.windows[guided.index].name];
     const text=guided.error?'Audio unavailable. Select Retry.':guided.complete?'Through Sacred Light · Tour complete':
-      [guided.chapter,String(guided.index+1).padStart(2,'0')+' · '+title,lastDirection].filter(Boolean).join('   ');
+      [guided.chapter,String(guided.index+1).padStart(2,'0')+' · '+title].join('   ');
     headset?.tour(guided,text);
   }
   // Keep the low-resolution glass visible until its detailed replacement is ready.
@@ -135,7 +131,7 @@ export function createChapel(mount:HTMLElement, choose:(place:Station)=>void, on
       }
       if(previous?.index!==next.index || previous.finale!==next.finale){
         const pos=interior.windows[next.index].position;
-        aimYaw=Math.atan2(-pos.x,-pos.z);lastDirection='';
+        aimYaw=Math.atan2(-pos.x,-pos.z);
         sharpen(next.index);
         illuminate(next.index,next.finale);
         if(!next.finale) faceWindow(!previous);
@@ -236,7 +232,7 @@ export function createChapel(mount:HTMLElement, choose:(place:Station)=>void, on
         await renderer.xr.setSession(session);
         if (disposed) return;
         player.resize(1,true);
-        headset=addHeadsetUI(scene,renderer,session,labels,place=>place==='exit'?exit():choose(place),options.command,player.hit,player.play);
+        headset=addHeadsetUI(scene,renderer,session,labels,place=>place==='exit'?exit():choose(place),options.command,player.hit,player.play,interior.windows);
         if(guided) updateHeadset();
       } catch(err) {
         renderer.setAnimationLoop(null);

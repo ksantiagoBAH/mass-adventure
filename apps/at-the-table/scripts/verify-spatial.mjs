@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {writeFileSync} from 'node:fs';
 import { chromium } from 'playwright';
 
 const base = (process.env.TEST_URL || 'http://127.0.0.1:4197/at-the-table/').replace(/\/+$/, '') + '/';
@@ -64,6 +65,11 @@ async function verifyHeadset(browser, base) {
   page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => {
     window.xrTest = {frames: 0, ends: 0};
+    const startAudio=HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play=function(){
+      if(this.src.includes('/tour/')) window.xrTest.audio=this;
+      return startAudio.call(this);
+    };
     WebGL2RenderingContext.prototype.makeXRCompatible = async () => {};
     delete window.XRWebGLBinding;
     window.XRWebGLLayer = class {
@@ -88,7 +94,16 @@ async function verifyHeadset(browser, base) {
       requestAnimationFrame(fn) {
         return requestAnimationFrame(t => {
           window.xrTest.frames++;
+          for(const [i,view] of views.entries()){
+            const head=new DOMMatrix(window.xrTest.head || undefined);
+            view.transform.matrix=head.translate(i ? .032 : -.032,0,0).toFloat32Array();
+          }
           fn(t, {getViewerPose: () => ({views,transform:{matrix:window.xrTest.head || new DOMMatrix().toFloat32Array()}})});
+          if(window.xrTest.capture){
+            const canvas=document.querySelector('.chapel-surface canvas');
+            window.xrTest.capture(canvas.toDataURL());
+            window.xrTest.capture=null;
+          }
         });
       }
       cancelAnimationFrame(id) { cancelAnimationFrame(id); }
@@ -130,8 +145,17 @@ async function verifyHeadset(browser, base) {
   await tour.getByText('Pause',{exact:true}).waitFor();
   await pinch(control);
   await tour.getByText('Resume',{exact:true}).waitFor();
+  async function stereo(name){
+    await page.waitForLoadState('networkidle');
+    const data=await page.evaluate(()=>new Promise(resolve=>{window.xrTest.capture=resolve}));
+    if(process.env.XR_CAPTURE) writeFileSync(process.env.XR_CAPTURE+'-'+name+'.png',Buffer.from(data.split(',')[1],'base64'));
+    return data;
+  }
+  const first=await stereo('entrance');
   await pinch([.38,.49,-2.60]);
   await tour.getByText(/02 \/ 28/).waitFor();
+  const second=await stereo('cross');
+  assert.notEqual(first,second);
   await pinch([-1.17,.49,-2.60]);
   await tour.getByText(/01 \/ 28/).waitFor();
   const turned=await page.evaluate(()=>{
@@ -139,8 +163,13 @@ async function verifyHeadset(browser, base) {
     return window.xrTest.frames;
   });
   await page.waitForFunction(n=>window.xrTest.frames>n+2,turned);
+  await stereo('turned');
   await pinch([-2.60,.49,.395]);
   await tour.getByText('Pause',{exact:true}).waitFor();
+  await page.waitForFunction(()=>window.xrTest.audio?.readyState>=2);
+  await page.evaluate(()=>{window.xrTest.audio.currentTime=window.xrTest.audio.duration-1.5});
+  await tour.getByText(/06 \/ 28/).waitFor();
+  await stereo('automatic');
   await pinch([-2.60,.49,-1.47]);
   await tour.waitFor({state:'hidden'});
   console.log('PASS Guided tour pinch controls and head turn');
