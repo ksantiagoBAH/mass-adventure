@@ -67,6 +67,7 @@ export default function Prayer({headingRef}: {headingRef: RefObject<HTMLHeadingE
       <div>
         <p className="eyebrow">{t('PRAY · A QUIET MOMENT WITH GOD')}</p>
         <h1 ref={headingRef} tabIndex={-1}>{t('Make room for prayer.')}</h1>
+        <a className="acts-quick" href="#acts" lang="en">How to pray with ACTS →</a>
       </div>
       <a className="prayer-fullscreen-link" href={`../rosary/#${devotion}`} target="_blank" rel="noreferrer">
         {t('Open full screen')} <span aria-hidden="true">↗</span>

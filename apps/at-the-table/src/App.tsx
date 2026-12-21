@@ -2,6 +2,10 @@ import Prayer from './prayer/Prayer';
 import PrayerHub from './prayer/PrayerHub';
 import type {Devotion} from './prayer/Prayer';
 import BibleLesson from './bible/BibleLesson';
+import {Acts} from './prayer/Acts';
+import {Advent} from './year/Advent';
+import {Year} from './year/Year';
+import {Gallery} from './gallery/Gallery';
 import LessonHub from './bible/LessonHub';
 import {useEffect,useRef,useState} from 'react';
 import {units as englishUnits} from './content';
@@ -33,7 +37,7 @@ export default function App(){
  const [quiz,setQuiz]=useState(initial.quiz);const [answers,setAnswers]=useState<Record<number,number>>({});const [notice,setNotice]=useState('');
  const heading=useRef<HTMLHeadingElement>(null);const first=useRef(true);
  const unit=units[unitIndex];const lesson=unit.lessons[lessonIndex];
- useEffect(()=>{document.title=page==='mass'?`${quiz?t('Check your understanding'):lesson.title} · At the Table`:page==='prayer'?'Prayer · At the Table':page==='bible'?'Books of the Bible · At the Table':page==='lessons'?'OCIA lessons · At the Table':'At the Table: An OCIA Companion';},[page,quiz,lesson.title,t]);
+ useEffect(()=>{if(page==='jesus'||page==='saints')return;document.title=page==='acts'?'How to pray with ACTS · At the Table':page==='advent'?'What is Advent? · At the Table':page==='year'?'The Liturgical Year · At the Table':page==='mass'?`${quiz?t('Check your understanding'):lesson.title} · At the Table`:page==='prayer'?'Prayer · At the Table':page==='bible'?'Books of the Bible · At the Table':page==='lessons'?'OCIA lessons · At the Table':'At the Table: An OCIA Companion';},[page,quiz,lesson.title,t]);
  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(saved));setStorageWarning(false)}catch{setStorageWarning(true)}},[saved]);
  useEffect(()=>{const handler=()=>{if(location.hash==='#main')return;const route=readRoute();setPage(route.page);setUnitIndex(route.unitIndex);setLessonIndex(route.lessonIndex);setQuiz(route.quiz);setAnswers({});};window.addEventListener('hashchange',handler);return()=>window.removeEventListener('hashchange',handler)},[]);
  useEffect(()=>{if(page==='mass'&&!quiz)setSaved(s=>s.lastLesson===lesson.id?s:{...s,lastLesson:lesson.id});},[page,quiz,lesson.id]);
@@ -57,7 +61,7 @@ export default function App(){
  const nextUnread=all.find(l=>!saved.done.includes(l.id));
  const resume=all.find(l=>l.id===saved.lastLesson)||nextUnread||all[0];
  const resumeUnit=units.findIndex(u=>u.lessons.includes(resume));
- return <><a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus()}}>{t("Skip to content")}</a><header><button className="brand" onClick={()=>go('home')} aria-label={t("At the Table home")}><BrandMark/><span>At the Table</span></button><nav aria-label={t("Main navigation")}>{(['home','lessons','prayer','map','journey'] as Page[]).map(p=><button key={p} aria-label={p==='journey'?t('OCIA & help'):undefined} aria-current={page===p||(page==='mass'&&p==='map')||(page==='bible'&&p==='lessons')?'page':undefined} onClick={()=>go(p)}>{({home:t('Home'),prayer:t('Pray'),lessons:t('Lessons'),bible:t('Books of the Bible'),map:t('Mass map'),mass:t('Explore the Mass'),journey:t('OCIA & help'),resources:t('Resources'),visit:t('Your first Mass'),prayers:t('Prayer quick reference')})[p]}</button>)}</nav>
+ return <><a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus()}}>{t("Skip to content")}</a><header><button className="brand" onClick={()=>go('home')} aria-label={t("At the Table home")}><BrandMark/><span>At the Table</span></button><nav aria-label={t("Main navigation")}>{(['home','lessons','prayer','map','journey'] as Page[]).map(p=><button key={p} aria-label={p==='journey'?t('OCIA & help'):undefined} aria-current={page===p||(page==='acts'&&p==='prayer')||(page==='mass'&&p==='map')||(['bible','advent','year','jesus','saints'].includes(page)&&p==='lessons')?'page':undefined} onClick={()=>go(p)}>{({acts:'How to pray with ACTS',advent:'What is Advent?',year:'The Liturgical Year',jesus:'Who is Jesus?',saints:'The Saints',home:t('Home'),prayer:t('Pray'),lessons:t('Lessons'),bible:t('Books of the Bible'),map:t('Mass map'),mass:t('Explore the Mass'),journey:t('OCIA & help'),resources:t('Resources'),visit:t('Your first Mass'),prayers:t('Prayer quick reference')})[p]}</button>)}</nav>
  <Finder openLesson={openLesson}/>
  <label className="language-picker"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><span className="sr-only">Language / Idioma</span><select aria-label="Language / Idioma" value={locale} onChange={e=>{setLocale(e.target.value as 'en'|'es'|'pl'|'tl');setQuery('')}}><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="pl" lang="pl">Polski</option><option value="tl" lang="tl">Tagalog</option></select></label><button className="global-theme-toggle" aria-label={theme==='light'?t('Use night prayer mode'):t('Use light reading mode')} onClick={changeLight}><Icon name={theme==='light'?'moon':'sun'}/><span>{theme==='light'?t('Night mode'):t('Light mode')}</span></button><span className="header-label">{t("FAITH SEEKING UNDERSTANDING")}</span></header>
  <main id="main" tabIndex={-1}>{storageWarning&&<p className="warning">{t("Browser storage is unavailable. Your lesson progress will last for this visit only.")}</p>}
@@ -67,6 +71,10 @@ export default function App(){
  <PrayerHub onOpen={openPrayer}/>
  <section className="home-shortcuts" aria-label={t('Quick guides')}><button onClick={()=>go('journey')}><WindowArt id="peace" sizes="74px" decorative lazy/><span>{t('About OCIA')}</span><small>{t('Learn about becoming Catholic')}</small><Icon name="arrow"/></button><button onClick={()=>go('prayers')}><WindowArt id="our-father" sizes="74px" decorative lazy/><span>{t('Prayer quick reference')}</span><small>{t('Find familiar prayers and responses')}</small><Icon name="arrow"/></button></section>
  </>}
+ {(page==='jesus'||page==='saints')&&<Gallery page={page} heading={heading}/>}
+ {page==='acts'&&<Acts heading={heading}/>}
+ {page==='advent'&&<Advent heading={heading}/>}
+ {page==='year'&&<Year heading={heading}/>}
  {page==='lessons'&&<LessonHub onNavigate={go} headingRef={heading}/>}
  {page==='prayer'&&<Prayer headingRef={heading}/>}
  {page==='bible'&&<BibleLesson headingRef={heading}/>}

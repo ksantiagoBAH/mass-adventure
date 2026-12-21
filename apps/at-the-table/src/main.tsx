@@ -8,5 +8,8 @@ createRoot(document.getElementById('root')!).render(<React.StrictMode><LanguageP
 
 import './refinements.css';
 import './Print.css';
+import './gallery/gallery.css';
+import './year/year.css';
 import './ReaderPrint.css';
 import './prayer/Devotional.css';
+import './prayer/acts.css';

@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {useLanguage} from './Language';
 import {WindowArt} from './WindowArt';
+import {art,routes} from './gallery/stories';
 import {findLessons} from './study';
 export function Finder({openLesson}:{openLesson:(u:number,i:number)=>void}){
   const {units,locale,t}=useLanguage();
@@ -26,6 +27,17 @@ export function Finder({openLesson}:{openLesson:(u:number,i:number)=>void}){
     window.addEventListener('hashchange',close);
     return ()=>{window.removeEventListener('keydown',shortcut);window.removeEventListener('hashchange',close)};
   },[]);
+  const clean=(value:string)=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
+  const term=clean(query);
+  const acts=visible&&!!term&&'how to pray with acts prayer life adoration contrition thanksgiving supplication intercession'.includes(term);
+  const openActs=()=>{dialog.current?.close();location.hash='acts'};
+  const advent=visible&&!!term&&'what is advent wreath gaudete sunday candles christmas hope peace joy love'.includes(term);
+  const openAdvent=()=>{dialog.current?.close();location.hash='advent'};
+  const matches=visible&&term?routes.filter(s=>clean([s.group,s.title,'theme' in s?s.theme:s.label].join(' ')).includes(term)):[];
+  function openGallery(s:typeof routes[number]){
+    dialog.current?.close();
+    location.hash=s.page+'/'+s.id;
+  }
   const results=visible?findLessons(units,locale,query):[];
   return <>
     <button className="find-trigger" aria-haspopup="dialog" aria-label={title} aria-keyshortcuts="Meta+k Control+k" title={title+' (⌘ K)'} onClick={open}>
@@ -35,15 +47,17 @@ export function Finder({openLesson}:{openLesson:(u:number,i:number)=>void}){
       <div className="finder-page">
         <div><h2 id="finder-title">{title}</h2><button aria-label={{en:'Close',es:'Cerrar',pl:'Zamknij',tl:'Isara'}[locale]} onClick={()=>dialog.current?.close()}>×</button></div>
         <input type="search" ref={field} value={query} aria-labelledby="finder-title" placeholder={t('Try “Communion”')} onChange={e=>setQuery(e.target.value)}
-          onKeyDown={e=>{if(e.key==='Enter'&&results.length) {dialog.current?.close(); openLesson(results[0].ui,results[0].li)}}}/>
-        <p role="status">{results.length} {t('results')}</p>
-        <ol>{results.map(({l,ui,li,unit})=><li key={l.id}>
+          onKeyDown={e=>{if(e.key==='Enter'&&acts)openActs();else if(e.key==='Enter'&&advent)openAdvent();else if(e.key==='Enter'&&matches.length) openGallery(matches[0]);else if(e.key==='Enter'&&results.length) {dialog.current?.close(); openLesson(results[0].ui,results[0].li)}}}/>
+        <p role="status">{results.length+matches.length+Number(advent)+Number(acts)} {t('results')}</p>
+        <ol>{acts&&<li><button lang="en" onClick={openActs}><img src={import.meta.env.BASE_URL+'year/acts-3.webp'} width="44" height="44" alt=""/><small>Prayer life</small>How to pray with ACTS<span aria-hidden="true">↗</span></button></li>}{advent&&<li><button lang="en" onClick={openAdvent}><img src={import.meta.env.BASE_URL+'year/advent.webp'} width="44" height="44" alt=""/><small>Liturgical Year</small>What is Advent?<span aria-hidden="true">↗</span></button></li>}{matches.map(s=><li key={s.id}><button lang="en" onClick={()=>openGallery(s)}>
+          <img src={art(s.image)} width="44" height="44" alt=""/><small>{s.group}</small>{s.title}<span aria-hidden="true">↗</span>
+        </button></li>)}{results.map(({l,ui,li,unit})=><li key={l.id}>
           <button onClick={()=>{dialog.current?.close();openLesson(ui,li)}}>
             <WindowArt id={l.id} sizes="44px" decorative lazy/>
             <small>{unit}</small>{l.title}<span aria-hidden="true">↗</span>
           </button>
         </li>)}</ol>
-        {!results.length&&<p>{t('Try a shorter phrase, such as Amen, Communion, or Gloria.')}</p>}
+        {!acts&&!advent&&!matches.length&&!results.length&&<p>{t('Try a shorter phrase, such as Amen, Communion, or Gloria.')}</p>}
       </div>
     </dialog>
   </>;
