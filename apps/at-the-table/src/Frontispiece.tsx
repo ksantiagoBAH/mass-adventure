@@ -1,3 +1,5 @@
+import {dateFor,numberFor,sessionFor,sessions} from './course/schedule';
+import type {Feature} from './course/Journey';
 import {useEffect, useRef, useState, type RefObject} from 'react';
 import {useLanguage} from './Language';
 import {SpatialEntry} from './spatial/SpatialEntry';
@@ -59,39 +61,32 @@ function Peal() {
   </button>
 }
 
-export function Frontispiece({heading,learn,pray,visited,resume}:{
-  heading:RefObject<HTMLHeadingElement|null>;learn:()=>void;pray:()=>void;visited?:string;resume:()=>void;
-}){
-  const {locale,t}=useLanguage();
-  return <section className="hero folio-cover">
-    <div className="panoramic-print" aria-hidden="true">
-      <img className="day-print" src={day} alt="" fetchPriority="high"/>
-      <img className="night-print" src={night} alt="" fetchPriority="high"/>
+export function Frontispiece({heading,feature,last}:{heading:RefObject<HTMLHeadingElement|null>;feature:Feature;last:string}){
+ const {locale,t}=useLanguage();
+ const s=sessions[feature.index];
+ const recent=sessions[sessionFor(last)];
+ function browse(){
+   const section=document.getElementById('paths');
+   section?.focus({preventScroll:true});
+   section?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ }
+ return <section className="folio-cover course-cover">
+   <div className="panoramic-print" aria-hidden="true">
+    <img className="day-print" src={day} alt="" fetchPriority="high"/>
+    <img className="night-print" src={night} alt="" fetchPriority="high"/>
+   </div>
+   <div className="course-lead">
+    <div className="rubric"><i/>{t(feature.label)} · {dateFor(s,locale)} · {t('Lesson')} {numberFor(feature.index)}</div>
+    <h1 ref={heading} tabIndex={-1}>{t(s.title)}</h1>
+    <p>{locale==='en'?s.intro:copy[locale][0]}</p>
+    <div className="course-actions">
+     <a href={'#'+s.href}>{t(s.guide?'Open guide':'Open lesson')} <span>→</span></a>
+     <button onClick={browse}>{t('Your OCIA journey')} ↓</button>
     </div>
-    <div className="cover-type">
-      <div className="rubric"><i/>{t('AN OCIA COMPANION')}</div>
-      <h1 ref={heading} tabIndex={-1}>{t('A place to learn.')}<br/> <em>{t('A place to pray.')}</em></h1>
-      <p>{copy[locale][0]}</p>
-      <div className="cover-actions">
-        <button className="primary" onClick={learn}>{t('Explore lessons')}
-          <svg viewBox="0 0 26 16" aria-hidden="true"><path d="M1 8h23M17 1l7 7-7 7" /></svg>
-        </button>
-        <button className="text-button" onClick={pray}>
-          <svg viewBox="0 0 24 25" aria-hidden="true"><path d="M9 21V11h6v10M5 22h14M12 8c-3-.5-2-4 0-6 0 2 4 5 0 6ZM5 6l1 1m12 0 1-1M3 11h2m14 0h2"/></svg>
-          {t('Enter prayer')}
-        </button>
-      </div>
-    </div>
-    <div className="print-edge">
-      <div className="cover-tools"><Peal/><SpatialEntry/></div>
-      <button className="beyond" aria-label={copy[locale][3]} onClick={()=>{
-        const section=document.getElementById('paths');
-        section?.focus({preventScroll:true});
-        section?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-      }}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
-      </button>
-      {visited && <button className="saved-ribbon" onClick={resume}><span>{t('Continue reading')}</span> {visited} →</button>}
-    </div>
-  </section>
+   </div>
+   <div className="print-edge">
+    <div className="cover-tools"><Peal/><SpatialEntry/></div>
+    {recent&&<button className="saved-ribbon" onClick={()=>{location.hash=last}}><span>{t('Continue learning')}</span>{t(recent.title)} →</button>}
+   </div>
+ </section>
 }

@@ -3,6 +3,7 @@ import PrayerHub from './prayer/PrayerHub';
 import type {Devotion} from './prayer/Prayer';
 import BibleLesson from './bible/BibleLesson';
 import {Acts} from './prayer/Acts';
+import {Sacraments} from './sacraments/Sacraments';
 import {Advent} from './year/Advent';
 import {Year} from './year/Year';
 import {Gallery} from './gallery/Gallery';
@@ -19,6 +20,7 @@ import GuideHeading from './GuideHeading';
 import BrandMark from './BrandMark';
 import SiteFooter from './SiteFooter';
 import {flushSync} from 'react-dom';
+import {Course,Guide,useProgress,useFeature} from './course/Journey';
 import {Frontispiece} from './Frontispiece';
 import {Finder} from './Finder';
 type Saved={done:string[];notes:Record<string,string>;lastLesson?:string};
@@ -31,13 +33,15 @@ export default function App(){
  const {locale,setLocale,t,units,sources,stages,glossary,questions}=useLanguage();
  const all=units.flatMap(u=>u.lessons);
  const initial=readRoute();
+ const progress=useProgress();
+ const feature=useFeature();
  const [page,setPage]=useState<Page>(initial.page);
  const [saved,setSaved]=useState(readSaved);const [storageWarning,setStorageWarning]=useState(false);
  const [unitIndex,setUnitIndex]=useState(initial.unitIndex);const [lessonIndex,setLessonIndex]=useState(initial.lessonIndex);const [query,setQuery]=useState('');
  const [quiz,setQuiz]=useState(initial.quiz);const [answers,setAnswers]=useState<Record<number,number>>({});const [notice,setNotice]=useState('');
  const heading=useRef<HTMLHeadingElement>(null);const first=useRef(true);
  const unit=units[unitIndex];const lesson=unit.lessons[lessonIndex];
- useEffect(()=>{if(page==='jesus'||page==='saints')return;document.title=page==='acts'?'How to pray with ACTS · At the Table':page==='advent'?'What is Advent? · At the Table':page==='year'?'The Liturgical Year · At the Table':page==='mass'?`${quiz?t('Check your understanding'):lesson.title} · At the Table`:page==='prayer'?'Prayer · At the Table':page==='bible'?'Books of the Bible · At the Table':page==='lessons'?'OCIA lessons · At the Table':'At the Table: An OCIA Companion';},[page,quiz,lesson.title,t]);
+ useEffect(()=>{if(page==='jesus'||page==='saints')return;document.title=page==='session'?'OCIA guide · At the Table':page==='sacraments'?'The Seven Sacraments · At the Table':page==='acts'?'How to pray with ACTS · At the Table':page==='advent'?'What is Advent? · At the Table':page==='year'?'The Liturgical Year · At the Table':page==='mass'?`${quiz?t('Check your understanding'):lesson.title} · At the Table`:page==='prayer'?'Prayer · At the Table':page==='bible'?'Books of the Bible · At the Table':page==='lessons'?'OCIA lessons · At the Table':'At the Table: An OCIA Companion';},[page,quiz,lesson.title,t]);
  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(saved));setStorageWarning(false)}catch{setStorageWarning(true)}},[saved]);
  useEffect(()=>{const handler=()=>{if(location.hash==='#main')return;const route=readRoute();setPage(route.page);setUnitIndex(route.unitIndex);setLessonIndex(route.lessonIndex);setQuiz(route.quiz);setAnswers({});};window.addEventListener('hashchange',handler);return()=>window.removeEventListener('hashchange',handler)},[]);
  useEffect(()=>{if(page==='mass'&&!quiz)setSaved(s=>s.lastLesson===lesson.id?s:{...s,lastLesson:lesson.id});},[page,quiz,lesson.id]);
@@ -61,18 +65,19 @@ export default function App(){
  const nextUnread=all.find(l=>!saved.done.includes(l.id));
  const resume=all.find(l=>l.id===saved.lastLesson)||nextUnread||all[0];
  const resumeUnit=units.findIndex(u=>u.lessons.includes(resume));
- return <><a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus()}}>{t("Skip to content")}</a><header><button className="brand" onClick={()=>go('home')} aria-label={t("At the Table home")}><BrandMark/><span>At the Table</span></button><nav aria-label={t("Main navigation")}>{(['home','lessons','prayer','map','journey'] as Page[]).map(p=><button key={p} aria-label={p==='journey'?t('OCIA & help'):undefined} aria-current={page===p||(page==='acts'&&p==='prayer')||(page==='mass'&&p==='map')||(['bible','advent','year','jesus','saints'].includes(page)&&p==='lessons')?'page':undefined} onClick={()=>go(p)}>{({acts:'How to pray with ACTS',advent:'What is Advent?',year:'The Liturgical Year',jesus:'Who is Jesus?',saints:'The Saints',home:t('Home'),prayer:t('Pray'),lessons:t('Lessons'),bible:t('Books of the Bible'),map:t('Mass map'),mass:t('Explore the Mass'),journey:t('OCIA & help'),resources:t('Resources'),visit:t('Your first Mass'),prayers:t('Prayer quick reference')})[p]}</button>)}</nav>
+ return <><a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus()}}>{t("Skip to content")}</a><header><button className="brand" onClick={()=>go('home')} aria-label={t("At the Table home")}><BrandMark/><span>At the Table</span></button><nav aria-label={t("Main navigation")}>{(['home','lessons','prayer','map','journey'] as Page[]).map(p=><button key={p} aria-label={p==='journey'?t('OCIA & help'):undefined} aria-current={page===p||(page==='acts'&&p==='prayer')||(page==='mass'&&p==='map')||(['session','bible','sacraments','advent','year','jesus','saints'].includes(page)&&p==='lessons')?'page':undefined} onClick={()=>go(p)}>{({session:'OCIA guide',sacraments:'The Seven Sacraments',acts:'How to pray with ACTS',advent:'What is Advent?',year:'The Liturgical Year',jesus:'Who is Jesus?',saints:'The Saints',home:t('Home'),prayer:t('Pray'),lessons:t('Lessons'),bible:t('Books of the Bible'),map:t('Mass map'),mass:t('Explore the Mass'),journey:t('OCIA & help'),resources:t('Resources'),visit:t('Your first Mass'),prayers:t('Prayer quick reference')})[p]}</button>)}</nav>
  <Finder openLesson={openLesson}/>
  <label className="language-picker"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><span className="sr-only">Language / Idioma</span><select aria-label="Language / Idioma" value={locale} onChange={e=>{setLocale(e.target.value as 'en'|'es'|'pl'|'tl');setQuery('')}}><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="pl" lang="pl">Polski</option><option value="tl" lang="tl">Tagalog</option></select></label><button className="global-theme-toggle" aria-label={theme==='light'?t('Use night prayer mode'):t('Use light reading mode')} onClick={changeLight}><Icon name={theme==='light'?'moon':'sun'}/><span>{theme==='light'?t('Night mode'):t('Light mode')}</span></button><span className="header-label">{t("FAITH SEEKING UNDERSTANDING")}</span></header>
  <main id="main" tabIndex={-1}>{storageWarning&&<p className="warning">{t("Browser storage is unavailable. Your lesson progress will last for this visit only.")}</p>}
- {page==='home'&&<><Frontispiece heading={heading} learn={()=>go('lessons')} pray={()=>openPrayer('rosary')}
-   visited={saved.lastLesson ? resume.title : undefined} resume={()=>openLesson(resumeUnit,units[resumeUnit].lessons.indexOf(resume))}/>
- <LessonHub onNavigate={go} compact/>
+ {page==='session'&&<Guide heading={heading}/>}
+ {page==='home'&&<><Frontispiece heading={heading} feature={feature} last={progress.last||(saved.lastLesson?'mass/'+resume.id:'')}/>
+ <Course feature={feature} progress={progress} massCount={saved.done.length} total={all.length}/>
  <PrayerHub onOpen={openPrayer}/>
  <section className="home-shortcuts" aria-label={t('Quick guides')}><button onClick={()=>go('journey')}><WindowArt id="peace" sizes="74px" decorative lazy/><span>{t('About OCIA')}</span><small>{t('Learn about becoming Catholic')}</small><Icon name="arrow"/></button><button onClick={()=>go('prayers')}><WindowArt id="our-father" sizes="74px" decorative lazy/><span>{t('Prayer quick reference')}</span><small>{t('Find familiar prayers and responses')}</small><Icon name="arrow"/></button></section>
  </>}
  {(page==='jesus'||page==='saints')&&<Gallery page={page} heading={heading}/>}
  {page==='acts'&&<Acts heading={heading}/>}
+ {page==='sacraments'&&<Sacraments heading={heading}/>}
  {page==='advent'&&<Advent heading={heading}/>}
  {page==='year'&&<Year heading={heading}/>}
  {page==='lessons'&&<LessonHub onNavigate={go} headingRef={heading}/>}

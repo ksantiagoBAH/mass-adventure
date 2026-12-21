@@ -9,7 +9,7 @@ for(const mobile of [false,true]){
   page.on('pageerror',err=>errors.push(err.message));
   page.setDefaultTimeout(4000);
   await page.goto(base+'#home');
-  await page.locator('a[href="#advent"]').click();
+  await page.locator('.course a[href="#advent"]').click();
   await page.locator('.ad-wreath img').evaluate(img=>img.decode());
   await page.evaluate(()=>document.fonts.ready);
   for(let i=0;i<4;i++){

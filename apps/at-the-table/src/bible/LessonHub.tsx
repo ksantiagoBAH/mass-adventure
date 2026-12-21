@@ -13,6 +13,7 @@ export default function LessonHub({onNavigate,headingRef,compact=false}:{onNavig
   <div className="ly-pair"><a className="ly-card" href="#year" lang="en"><img src={import.meta.env.BASE_URL+'year/0.webp'} alt="" loading="lazy"/>The Liturgical Year<span>Explore the wheel →</span></a>
   <a className="ly-card" href="#advent" lang="en"><img src={import.meta.env.BASE_URL+'year/advent.webp'} alt="" loading="lazy"/>What is Advent?<span>Light the wreath →</span></a></div>
   <ActsLink/>
+  <a className="sc-card" href="#sacraments" lang="en"><img src={import.meta.env.BASE_URL+'sacraments/2.webp'} alt="" loading="lazy"/><span><small>Signs of grace</small>The Seven Sacraments</span><b aria-hidden="true">→</b></a>
   <div className="lesson-hub-grid">{lessons.map((lesson,index)=><button className="lesson-hub-card" key={lesson.page} onClick={()=>onNavigate(lesson.page)}><span className="lesson-hub-number" aria-hidden="true">{['I','II','III'][index]}</span><span className="hub-window"><WindowArt id={lesson.art} decorative lazy={compact}/></span><span className="eyebrow">{lesson.meta}</span><h2>{lesson.title}</h2><p>{lesson.detail}</p><strong>{lesson.label} →</strong></button>)}</div>
  </section>;
 }

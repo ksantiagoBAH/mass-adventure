@@ -13,3 +13,5 @@ import './year/year.css';
 import './ReaderPrint.css';
 import './prayer/Devotional.css';
 import './prayer/acts.css';
+
+import './course/course.css';
