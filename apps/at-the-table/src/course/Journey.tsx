@@ -1,12 +1,12 @@
 import {useEffect,useState,type RefObject} from 'react';
 import {useLanguage} from '../Language';
-import {dateFor,featureAt,imageFor,numberFor,sessionFor,sessions} from './schedule';
+import {nextFeature,imageFor,numberFor,sessionFor,sessions} from './schedule';
 
-const storage='at-the-table-journey-2026';
+const storage='at-the-table-journey';
 type Progress={last:string;done:string[]};
 function readProgress():Progress {
  try{
-  const p=JSON.parse(localStorage.getItem(storage)||'{}');
+  const p=JSON.parse(localStorage.getItem(storage)||localStorage.getItem('at-the-table-journey-2026')||'{}');
   return {last:typeof p.last==='string'&&sessionFor(p.last)>=0?p.last:'',
    done:sessions.filter(s=>Array.isArray(p.done)&&p.done.includes(s.href)).map(s=>s.href)};
  }catch{return {last:'',done:[]}}
@@ -32,26 +32,16 @@ export function useProgress(){
  return {...progress,toggle,temporary};
 }
 
-export function useFeature(){
- const [now,set]=useState(()=>new Date());
- useEffect(()=>{
-  const refresh=()=>set(new Date());
-  const timer=setInterval(refresh,60000);
-  document.addEventListener('visibilitychange',refresh);
-  return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',refresh)};
- },[]);
- return featureAt(now);
-}
-export type Feature=ReturnType<typeof featureAt>;
+export type Feature=ReturnType<typeof nextFeature>;
 
 export function Course({feature,progress,massCount,total}:{feature:Feature;progress:ReturnType<typeof useProgress>;massCount:number;total:number}){
- const {locale,t}=useLanguage();
+ const {t}=useLanguage();
  const [list,setList]=useState(false);
  const {done,toggle,temporary}=progress;
  const count=done.length;
  return <section id="paths" className="course" tabIndex={-1} aria-labelledby="course-title">
   <div className="course-heading">
-   <div><small>2026 – 2027 · OCIA</small><h2 id="course-title">{t('Your OCIA journey')}</h2></div>
+   <div><small>OCIA</small><h2 id="course-title">{t('Your OCIA journey')}</h2></div>
    <div className="course-options">
     <div><span aria-live="polite">{count} / 16 {t('complete')}</span><progress value={count} max={16} aria-label={t('Lesson progress')}/></div>
     <button aria-label={t('Gallery view')} aria-pressed={!list} onClick={()=>setList(false)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg></button>
@@ -66,7 +56,7 @@ export function Course({feature,progress,massCount,total}:{feature:Feature;progr
      <a href={'#'+s.href} aria-current={feature.index===i?'step':undefined}>
       <div className="course-picture"><img src={imageFor(s)} loading={i<4?'eager':'lazy'} alt=""/></div>
       <span className="course-index">{numberFor(i)}</span>
-      <div className="course-text"><small><time dateTime={s.date}>{dateFor(s,locale)}</time>{feature.index===i?' · '+t(feature.label):''}{s.guide?' · '+t('Guide'):''}</small>
+      <div className="course-text"><small>{[feature.index===i?t(feature.label):'',s.guide?t('Guide'):checked?'✓ '+t('complete'):''].filter(Boolean).join(' · ')}</small>
        <h3>{t(s.title)}</h3>{i===8&&massCount>0&&<span>{massCount} / {total} {t('complete')}</span>}
       </div>
      </a>
@@ -90,7 +80,7 @@ export function Guide({heading}:{heading:RefObject<HTMLHeadingElement|null>}){
  return <article className="course-guide" lang="en">
   <a href="#home">← Your OCIA journey</a>
   <div><img src={imageFor(s)} alt=""/><div>
-   <small>Guide {numberFor(i)} · {dateFor(s,'en')}, 2027</small>
+   <small>Guide {numberFor(i)}</small>
    <h1 ref={heading} tabIndex={-1}>{s.title}</h1>
    <p>{s.guide[0]}</p><h2>With your sponsor</h2><p>{s.guide[1]}</p>
    <a href={'#'+s.guide[3]}>{s.guide[2]} →</a>

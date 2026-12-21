@@ -1,28 +1,19 @@
 import {useState,useRef,useEffect,type RefObject,type PointerEvent} from 'react';
-import {seasons,picture} from './calendar';
+import {calendar,label,picture} from './calendar';
 const step=360/7;
 const wrap=(n:number)=>((n%7)+7)%7;
-const day=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-function current(){
- const now=new Date(),today=day(now);
- if(today<seasons[0].start||today>='2027-11-28')return -1;
- if(today==='2027-03-25'&&now.getHours()<18)return 3;
- if(today==='2026-12-24'&&now.getHours()>=18)return 1;
- return seasons.filter(s=>s.start<=today).length-1;
-}
-const todayFeast=(i:number)=>i===4&&day(new Date())==='2027-03-27'&&new Date().getHours()>=18?3:seasons[i]?.feasts.findIndex(f=>f[0]===day(new Date()).slice(5))??-1;
 function angle(e:PointerEvent<SVGSVGElement>){
  const b=e.currentTarget.getBoundingClientRect();
  return Math.atan2(e.clientX-b.left-b.width/2,b.top+b.height/2-e.clientY)*180/Math.PI;
 }
-function dateLabel(md:string){
- return new Date('2027-'+md+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-}
 const ticks=Array.from({length:140},(_,j)=><path key={j} d={j%5?'M0 -341v6':'M0 -341v12'} transform={'rotate('+j*360/140+')'}/>);
 export function Year({heading}:{heading:RefObject<HTMLHeadingElement|null>}){
- const [position,setPosition]=useState(()=>location.hash==='#year/advent'?0:Math.max(current(),0));
+ const {seasons,current,today}=calendar(new Date());
+ const from=location.hash==='#year/advent'?0:location.hash==='#year/lent'?3:current;
+ const todayFeast=seasons[current].feasts.findIndex(([date])=>+date===+today);
+ const [position,setPosition]=useState(from);
  const [offset,move]=useState(0);
- const [selected,select]=useState(()=>location.hash==='#year/advent'?-1:todayFeast(current()));
+ const [selected,select]=useState(from===current?todayFeast:-1);
  const drag=useRef<{angle:number;total:number;hit:number}|null>(null);
  const active=wrap(position);
  const {name,range,feasts}=seasons[active];
@@ -46,7 +37,7 @@ export function Year({heading}:{heading:RefObject<HTMLHeadingElement|null>}){
  }
  return <section className="ly" lang="en">
   <div className="ly-bar"><a href="#lessons">← All lessons</a><h1 ref={heading} tabIndex={-1}>The Liturgical Year</h1>
-   <button disabled={current()<0} onClick={()=>choose(current(),todayFeast(current()))}>◎ Today</button>
+   <button onClick={()=>choose(current,todayFeast)}>◎ Today</button>
   </div>
   <div className="ly-layout">
    <div className="ly-dial">
@@ -102,18 +93,19 @@ export function Year({heading}:{heading:RefObject<HTMLHeadingElement|null>}){
     <div className="ly-controls"><button aria-label="Previous season" onClick={()=>choose(active-1)}>←</button><span>Drag the wheel or tap a painting</span><button aria-label="Next season" onClick={()=>choose(active+1)}>→</button></div>
    </div>
    <div className="ly-details">
-    <small>2026 – 2027  ✦  YEAR B</small>
+    <small>The Church year</small>
     <h2 aria-live="polite">{name}</h2><p>{range}</p>
     {active===0&&<a className="ad-open" href="#advent">What is Advent? →</a>}
+    {active===3&&<a className="ad-open" href="#session/lent">What Is Lent? →</a>}
     <details className="ly-dates" key={active}><summary>Feasts &amp; key dates</summary>
     <div className="ly-list" ref={list}>
      {feasts.map(([md,title,note],j)=><button key={title} aria-expanded={selected===j} onClick={()=>select(j===selected?-1:j)}>
-       <span>{dateLabel(md)}</span><strong>{title}</strong><b aria-hidden="true">{selected===j?'−':'+'}</b>
+       <span>{label(md)}</span><strong>{title}</strong><b aria-hidden="true">{selected===j?'−':'+'}</b>
        {selected===j&&<em>{note}</em>}
      </button>)}
     </div>
     </details>
-    <a className="ly-src" href="https://www.usccb.org/resources/2027cal.pdf" target="_blank" rel="noreferrer">U.S. calendar · Chicago dates ↗</a>
+    <a className="ly-src" href="https://www.usccb.org/prayer-worship/liturgical-year" target="_blank" rel="noreferrer">U.S. seasons · Local observances may vary ↗</a>
    </div>
   </div>
  </section>;

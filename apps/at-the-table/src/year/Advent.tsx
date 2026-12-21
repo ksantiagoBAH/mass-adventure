@@ -3,19 +3,19 @@ import {useState,type RefObject} from 'react';
 import './advent.css';
 
 const weeks=[
- {date:'Nov 29',name:'First',x:19.6,y:48,gift:'Hope',meaning:'We light the first violet candle in hope. We trust that Christ will come again, even when we cannot see how things will turn out.',theme:'Stay awake',reading:'Mark 13:33–37',chapter:'mark/13',
+ {name:'First',x:19.6,y:48,gift:'Hope',meaning:'We light the first violet candle in hope. We trust that Christ will come again, even when we cannot see how things will turn out.',theme:'Stay awake',reading:'Mark 13:33–37',chapter:'mark/13',
   gospel:'A man goes away and leaves his servants in charge. Each has a job to do. Jesus asks us to keep watch, like the doorkeeper waiting for the master to return.',
   question:'What tends to take your attention away from the people in front of you?',
   practice:'Put your phone aside for one conversation today. Listen for something you might usually miss.'},
- {date:'Dec 6',name:'Second',x:40.1,y:38.7,gift:'Peace',meaning:'The second violet candle invites us to make peace. Turning back to God can begin with asking forgiveness and taking a first step toward reconciliation.',theme:'Prepare the way',reading:'Mark 1:1–8',chapter:'mark/1',
+ {name:'Second',x:40.1,y:38.7,gift:'Peace',meaning:'The second violet candle invites us to make peace. Turning back to God can begin with asking forgiveness and taking a first step toward reconciliation.',theme:'Prepare the way',reading:'Mark 1:1–8',chapter:'mark/1',
   gospel:'In the wilderness, John the Baptist invites people to turn their lives toward God. He points beyond himself to Jesus, who will baptize with the Holy Spirit.',
   question:'Is there a conversation you’ve been putting off that might make room for peace?',
   practice:'Think of one person you have hurt. If it is safe to reach out, offer a simple apology without defending yourself.'},
- {date:'Dec 13',name:'Third',x:60.2,y:38.7,gift:'Joy',meaning:'The rose candle marks the joy of knowing Christ is near. Even in a hard week, we can rejoice that God is with us.',theme:'Rejoice',reading:'John 1:6–8, 19–28',chapter:'john/1',
+ {name:'Third',x:60.2,y:38.7,gift:'Joy',meaning:'The rose candle marks the joy of knowing Christ is near. Even in a hard week, we can rejoice that God is with us.',theme:'Rejoice',reading:'John 1:6–8, 19–28',chapter:'john/1',
   gospel:'John comes to tell people about the light. He tells them that someone they do not yet recognize is already among them. This is Gaudete Sunday. Gaudete means “rejoice.”',
   question:'Who helped you notice a little light during a difficult time?',
   practice:'Light the rose candle and send that person a note. Tell them exactly what you remember.'},
- {date:'Dec 20',name:'Fourth',x:81.3,y:48,gift:'Love',meaning:'The last violet candle reminds us of God’s love in sending Jesus. Like Mary, we can make room for that love and share it with someone else.',theme:'Make room',reading:'Luke 1:26–38',chapter:'luke/1',
+ {name:'Fourth',x:81.3,y:48,gift:'Love',meaning:'The last violet candle reminds us of God’s love in sending Jesus. Like Mary, we can make room for that love and share it with someone else.',theme:'Make room',reading:'Luke 1:26–38',chapter:'luke/1',
   gospel:'The angel Gabriel tells Mary she will bear a son named Jesus. Mary asks how this can happen. She listens, then gives her yes to God.',
   question:'What question would you like to bring to God before you say yes?',
   practice:'Write down that question. Bring it to prayer or share it with your OCIA sponsor this week.'}
@@ -26,7 +26,7 @@ export function Advent({heading}:{heading:RefObject<HTMLHeadingElement|null>}){
  const [answer,setAnswer]=useState<number>();
  const w=weeks[week];
  return <article className="advent" lang="en">
-  <div className="ad-top"><a href="#year/advent">← Liturgical Year</a><span>Advent 2026 · Year B</span></div>
+  <div className="ad-top"><a href="#year/advent">← Liturgical Year</a><span>Advent · Year B readings</span></div>
   <div className="ad-spread">
    <div className="ad-art">
     <div className="ad-wreath">
@@ -48,7 +48,7 @@ export function Advent({heading}:{heading:RefObject<HTMLHeadingElement|null>}){
     <p>Advent opens the Church year. Over four Sundays, we prepare to celebrate Jesus’ birth at Christmas and look forward to his return in glory.</p>
     <div className="ad-line"><span>✦</span></div>
     <div aria-live="polite" aria-atomic="true">
-     <small>{w.name} Sunday · {w.date}</small>
+     <small>{w.name} Sunday</small>
      <h2>{w.gift}</h2>
      <p>{w.meaning}</p>
      <strong>{w.theme} · </strong>

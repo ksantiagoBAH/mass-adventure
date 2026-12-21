@@ -37,6 +37,8 @@ export function Finder({openLesson}:{openLesson:(u:number,i:number)=>void}){
   }
   const acts=visible&&!!term&&'how to pray with acts prayer life adoration contrition thanksgiving supplication intercession'.includes(term);
   const openActs=()=>{dialog.current?.close();location.hash='acts'};
+  const lent=visible&&!!term&&'what is lent ash wednesday ashes forty days desert prayer fasting almsgiving giving scrutiny scrutinies rite of election'.includes(term);
+  const openLent=()=>{dialog.current?.close();location.hash='session/lent'};
   const advent=visible&&!!term&&'what is advent wreath gaudete sunday candles christmas hope peace joy love'.includes(term);
   const openAdvent=()=>{dialog.current?.close();location.hash='advent'};
   const matches=visible&&term?routes.filter(s=>clean([s.group,s.title,'theme' in s?s.theme:s.label].join(' ')).includes(term)):[];
@@ -53,9 +55,9 @@ export function Finder({openLesson}:{openLesson:(u:number,i:number)=>void}){
       <div className="finder-page">
         <div><h2 id="finder-title">{title}</h2><button aria-label={{en:'Close',es:'Cerrar',pl:'Zamknij',tl:'Isara'}[locale]} onClick={()=>dialog.current?.close()}>×</button></div>
         <input type="search" ref={field} value={query} aria-labelledby="finder-title" placeholder={t('Try “Communion”')} onChange={e=>setQuery(e.target.value)}
-          onKeyDown={e=>{if(e.key==='Enter'&&acts)openActs();else if(e.key==='Enter'&&advent)openAdvent();else if(e.key==='Enter'&&sacraments.length)openSacrament(sacraments[0]);else if(e.key==='Enter'&&matches.length) openGallery(matches[0]);else if(e.key==='Enter'&&results.length) {dialog.current?.close(); openLesson(results[0].ui,results[0].li)}}}/>
-        <p role="status">{results.length+matches.length+sacraments.length+Number(advent)+Number(acts)} {t('results')}</p>
-        <ol>{acts&&<li><button lang="en" onClick={openActs}><img src={import.meta.env.BASE_URL+'year/acts-3.webp'} width="44" height="44" alt=""/><small>Prayer life</small>How to pray with ACTS<span aria-hidden="true">↗</span></button></li>}{advent&&<li><button lang="en" onClick={openAdvent}><img src={import.meta.env.BASE_URL+'year/advent.webp'} width="44" height="44" alt=""/><small>Liturgical Year</small>What is Advent?<span aria-hidden="true">↗</span></button></li>}{sacraments.map(s=><li key={s.id}><button lang="en" onClick={()=>openSacrament(s)}><img src={still(items.indexOf(s))} width="44" height="44" alt=""/><small>The Seven Sacraments</small>{s.title}<span aria-hidden="true">↗</span></button></li>)}{matches.map(s=><li key={s.id}><button lang="en" onClick={()=>openGallery(s)}>
+          onKeyDown={e=>{if(e.key==='Enter'&&lent)openLent();else if(e.key==='Enter'&&acts)openActs();else if(e.key==='Enter'&&advent)openAdvent();else if(e.key==='Enter'&&sacraments.length)openSacrament(sacraments[0]);else if(e.key==='Enter'&&matches.length) openGallery(matches[0]);else if(e.key==='Enter'&&results.length) {dialog.current?.close(); openLesson(results[0].ui,results[0].li)}}}/>
+        <p role="status">{results.length+matches.length+sacraments.length+Number(lent)+Number(advent)+Number(acts)} {t('results')}</p>
+        <ol>{lent&&<li><button lang="en" onClick={openLent}><img src={import.meta.env.BASE_URL+'lent/desert.webp'} width="44" height="44" alt=""/><small>Liturgical Year</small>What Is Lent?<span aria-hidden="true">↗</span></button></li>}{acts&&<li><button lang="en" onClick={openActs}><img src={import.meta.env.BASE_URL+'year/acts-3.webp'} width="44" height="44" alt=""/><small>Prayer life</small>How to pray with ACTS<span aria-hidden="true">↗</span></button></li>}{advent&&<li><button lang="en" onClick={openAdvent}><img src={import.meta.env.BASE_URL+'year/advent.webp'} width="44" height="44" alt=""/><small>Liturgical Year</small>What is Advent?<span aria-hidden="true">↗</span></button></li>}{sacraments.map(s=><li key={s.id}><button lang="en" onClick={()=>openSacrament(s)}><img src={still(items.indexOf(s))} width="44" height="44" alt=""/><small>The Seven Sacraments</small>{s.title}<span aria-hidden="true">↗</span></button></li>)}{matches.map(s=><li key={s.id}><button lang="en" onClick={()=>openGallery(s)}>
           <img src={art(s.image)} width="44" height="44" alt=""/><small>{s.group}</small>{s.title}<span aria-hidden="true">↗</span>
         </button></li>)}{results.map(({l,ui,li,unit})=><li key={l.id}>
           <button onClick={()=>{dialog.current?.close();openLesson(ui,li)}}>
@@ -63,7 +65,7 @@ export function Finder({openLesson}:{openLesson:(u:number,i:number)=>void}){
             <small>{unit}</small>{l.title}<span aria-hidden="true">↗</span>
           </button>
         </li>)}</ol>
-        {!acts&&!advent&&!sacraments.length&&!matches.length&&!results.length&&<p>{t('Try a shorter phrase, such as Amen, Communion, or Gloria.')}</p>}
+        {!lent&&!acts&&!advent&&!sacraments.length&&!matches.length&&!results.length&&<p>{t('Try a shorter phrase, such as Amen, Communion, or Gloria.')}</p>}
       </div>
     </dialog>
   </>;

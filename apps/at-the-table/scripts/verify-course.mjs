@@ -9,7 +9,7 @@ for(const mobile of [false,true]){
   p.on('pageerror',e=>errors.push(e.message));
   p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
   p.setDefaultTimeout(4500);
-  await p.clock.setFixedTime(new Date('2026-12-20T12:00:00'));
+
   await p.goto(base+'#home');
   const paths=['journey','jesus','bible','prayer/rosary','saints','year','advent','acts','map','sacraments','session/lent','session/stations','session/vigil','session/holy-week','session/practice','session/mystagogy'];
   const cards=p.locator('.course li a');
@@ -17,7 +17,7 @@ for(const mobile of [false,true]){
   assert.deepEqual(await cards.evaluateAll(a=>a.map(el=>el.hash.slice(1))),paths);
   await p.evaluate(()=>document.fonts.ready);
   const hero=p.locator('.course-actions a');
-  assert.equal(await hero.getAttribute('href'),'#acts');
+  assert.equal(await hero.getAttribute('href'),'#journey');
   const shot=async name=>{if(process.env.SHOTS)await p.screenshot({path:'/private/tmp/home'+name+mobile+'.jpg'})};
   await p.waitForTimeout(800);
   await shot('top');
@@ -44,21 +44,19 @@ for(const mobile of [false,true]){
    await cards.nth(i).click();
    await p.waitForURL(base+'#'+path);
    await p.locator('.course').waitFor({state:'detached'});
-   if(i===10){
+   if(i===11){
     await p.locator('.course-guide > a:last-child').click();
-    await p.locator('.course-guide h1').filter({hasText:'Stations'}).waitFor();
+    await p.locator('.course-guide h1').filter({hasText:'Preparing for the Easter Vigil'}).waitFor();
     await p.waitForFunction(()=>scrollY===0);
    }
-   if(i>=10)await p.locator('.course-guide img').evaluate(img=>img.decode());
+   if(i>=11)await p.locator('.course-guide img').evaluate(img=>img.decode());
   }
   await p.goto(base+'#home');
-  for(const [day,label,path] of [['2026-12-22','Up next','map'],['2027-01-05','This week','map'],['2027-03-25','This week','session/practice'],['2027-04-16','Review','session/mystagogy'],['2026-09-01','Up next','journey']]){
-   await p.clock.setFixedTime(new Date(day+'T12:00:00'));
-   await p.reload();
-   assert.equal(await hero.getAttribute('href'),'#'+path);
-   assert((await p.locator('.course-lead .rubric').textContent()).includes(label));
-   assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
-  }
+  assert.equal(await hero.getAttribute('href'),'#jesus');
+  assert(!/20\d\d/.test(await p.locator('.course').innerText()));
+  for(const button of (await p.locator('.course-mark').all()).slice(1))await button.click();
+  assert((await p.locator('.course-lead .rubric').textContent()).includes('Review'));
+  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
   await p.locator('.global-theme-toggle').click();
   await p.waitForTimeout(1100);
   await shot('night');

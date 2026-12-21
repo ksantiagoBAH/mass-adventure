@@ -1,4 +1,4 @@
-import {dateFor,numberFor,sessionFor,sessions} from './course/schedule';
+import {numberFor,sessionFor,sessions} from './course/schedule';
 import type {Feature} from './course/Journey';
 import {useEffect, useRef, useState, type RefObject} from 'react';
 import {useLanguage} from './Language';
@@ -76,7 +76,7 @@ export function Frontispiece({heading,feature,last}:{heading:RefObject<HTMLHeadi
     <img className="night-print" src={night} alt="" fetchPriority="high"/>
    </div>
    <div className="course-lead">
-    <div className="rubric"><i/>{t(feature.label)} · {dateFor(s,locale)} · {t('Lesson')} {numberFor(feature.index)}</div>
+    <div className="rubric"><i/>{t(feature.label)} · {t('Lesson')} {numberFor(feature.index)}</div>
     <h1 ref={heading} tabIndex={-1}>{t(s.title)}</h1>
     <p>{locale==='en'?s.intro:copy[locale][0]}</p>
     <div className="course-actions">
