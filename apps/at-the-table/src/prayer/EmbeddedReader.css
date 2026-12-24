@@ -273,3 +273,16 @@
 }
 .embedded.meditating .visual-panel .sacred-media::before {left:0;}
 .embedded.meditating .visual-panel .sacred-media::after {right:0;transform:scaleX(-1);}
+
+/* Long prayers scroll independently while the video and playback controls stay put. */
+.embedded.meditating .prayer-pages .prayer-text {
+  columns:auto;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+  scrollbar-color:var(--gilt) transparent;
+  padding-right:6px;
+}
+.embedded.meditating .page-heading-row {flex-shrink:0;}
+.embedded.meditating .reading-panel > .preferences {flex-shrink:0;}

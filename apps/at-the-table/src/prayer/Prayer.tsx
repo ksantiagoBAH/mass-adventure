@@ -40,7 +40,35 @@ function styleReader(frame: HTMLIFrameElement) {
     panel.style.setProperty('--panel-height',media.clientHeight+'px');
   }
   const observer=new ResizeObserver(fit);
+  let text:HTMLElement|null=null;
+  // A recording may have silence before the first word or after the last.
+  function syncBoundary(event:Event){
+    const audio=event.target as HTMLAudioElement;
+    if(!text||!audio.closest('.reading-panel'))return;
+    if(audio.currentTime===0)text.scrollTop=0;
+    else if(audio.ended||audio.duration-audio.currentTime<1)text.scrollTop=text.scrollHeight;
+  }
+  doc.addEventListener('seeked',syncBoundary,true);
+  doc.addEventListener('ended',syncBoundary,true);
+  const follow=new MutationObserver(()=>{
+    const word=text?.querySelector('.spoken');
+    if(!text||!word)return;
+    const box=text.getBoundingClientRect(),line=word.getBoundingClientRect();
+    if(line.bottom>box.bottom||line.top<box.top){
+      text.scrollTop+=line.top-box.top-box.height*.3;
+    }
+  });
   const syncSession = () => {
+    const nextText=doc.querySelector<HTMLElement>('.prayer-pages .prayer-text');
+    if(text!==nextText){
+      follow.disconnect();
+      text=nextText;
+      if(text){
+        text.tabIndex=0;
+        text.setAttribute('aria-label','Prayer words');
+        follow.observe(text,{attributes:true,attributeFilter:['class'],subtree:true});
+      }
+    }
     const next=doc.querySelector<HTMLVideoElement|HTMLImageElement>('.visual-panel .sacred-media :is(video,img)');
     if(next!==media){
       observer.disconnect();

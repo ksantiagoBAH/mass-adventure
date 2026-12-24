@@ -27,6 +27,24 @@ try{
  await f.getByLabel("Next prayer",{exact:true}).click();
  if(devotion==="rosary")await f.locator(".prayer-text").filter({hasText:/believe/i}).waitFor();
  assert.ok((await rect(".prayer-text")).height>48);
+ if(devotion==='rosary'){
+  const creed=f.locator('.prayer-text');
+  await creed.hover();
+  await p.mouse.wheel(0,4000);
+
+  await p.waitForTimeout(350);
+  assert.ok(await creed.evaluate(el=>el.scrollHeight<=el.clientHeight||el.scrollTop>0),'Wheel scrolls the prayer');
+  await creed.focus();
+  await creed.press('End');
+  await p.waitForTimeout(400);
+  assert.ok(await creed.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight-el.clientHeight-el.scrollTop<2&&el.lastElementChild.getBoundingClientRect().bottom<=el.getBoundingClientRect().bottom+1),'Creed ending visible');
+  await creed.press('Home');
+  await p.waitForTimeout(400);
+  assert.ok(await creed.evaluate(el=>el.scrollTop===0));
+  await f.locator('#audio-progress').press('End');
+  await p.waitForTimeout(350);
+  assert.ok(await creed.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop<3),'Recording cursor follows the final words');
+ }
  const bar=await rect(".audio-controls");assert.ok(bar.y+bar.height<=height+1);
  await p.close();
  }
