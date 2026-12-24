@@ -15,14 +15,9 @@ try{
  const video=await rect('.visual-panel :is(video,img)'),words=await rect('.prayer-text'),controls=await rect('.audio-controls');
  const gap=words.y-video.y-video.height;
  console.log(devotion,width,gap);
- if(width===1280){
-  const art=await f.locator('.visual-panel .sacred-media').evaluate(el=>{
-   const style=getComputedStyle(el,'::before');
-   return [style.backgroundImage,parseFloat(style.width)];
-  });
-  assert.match(art[0],/angel.*webp/);
-  assert.ok(art[1]>0);
- }
+ const backdrop=await f.locator('.visual-panel :is(video,img)').first().evaluate(el=>getComputedStyle(el).backgroundImage);
+ assert.match(backdrop,/linear-gradient/);
+ assert.doesNotMatch(backdrop,/url\(/);
  assert.ok(gap>=0&&gap<115&&words.height>24&&controls.y+controls.height<=height+1);
  await f.getByLabel("Next prayer",{exact:true}).click();
  if(devotion==="rosary")await f.locator(".prayer-text").filter({hasText:/believe/i}).waitFor();

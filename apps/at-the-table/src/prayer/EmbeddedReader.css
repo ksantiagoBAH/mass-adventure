@@ -259,21 +259,6 @@
 .embedded.meditating .visual-panel .sacred-media figcaption button {
   color:inherit;background:transparent;border-color:#d6b37580;
 }
-.embedded.meditating .visual-panel .sacred-media {position:relative;}
-.embedded.meditating .visual-panel .sacred-media::before,
-.embedded.meditating .visual-panel .sacred-media::after {
-  content:"";
-  position:absolute;
-  pointer-events:none;
-  bottom:2px;
-  height:var(--panel-height,0px);
-  width:var(--wing,0px);
-  background:var(--angel) center / contain no-repeat;
-  filter:brightness(.87) saturate(.86);
-}
-.embedded.meditating .visual-panel .sacred-media::before {left:0;}
-.embedded.meditating .visual-panel .sacred-media::after {right:0;transform:scaleX(-1);}
-
 /* Long prayers scroll independently while the video and playback controls stay put. */
 .embedded.meditating .prayer-pages .prayer-text {
   columns:auto;
