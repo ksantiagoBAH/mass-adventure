@@ -1,4 +1,4 @@
-import lancet from './lancet.svg?inline';
+import angel from './angel.webp';
 import {Shelf} from './Shelf';
 import {useEffect, useRef, useState} from 'react';
 import type {RefObject} from 'react';
@@ -28,13 +28,16 @@ function styleReader(frame: HTMLIFrameElement) {
   style.textContent = readerStyles;
   doc.head.appendChild(style);
   syncPalette(frame);
-  doc.documentElement.style.setProperty('--lancet', 'url("'+lancet+'")');
+  doc.documentElement.style.setProperty('--angel', 'url("'+new URL(angel,document.baseURI).href+'")');
   let media:HTMLVideoElement|HTMLImageElement|null=null;
   function fit(){
     if(!media)return;
     const ratio='videoWidth' in media?media.videoWidth/media.videoHeight:media.naturalWidth/media.naturalHeight;
     const wing=(media.clientWidth-media.clientHeight*(ratio||2))/2;
-    media.style.setProperty('--wing',Math.max(0,wing)+'px');
+    const panel=media.parentElement;
+    if(!panel)return;
+    panel.style.setProperty('--wing',Math.max(0,wing-1)+'px');
+    panel.style.setProperty('--panel-height',media.clientHeight+'px');
   }
   const observer=new ResizeObserver(fit);
   const syncSession = () => {

@@ -247,8 +247,6 @@
 }
 .embedded.meditating .visual-panel .sacred-media :is(video,img) {
   background:
-    var(--lancet) left center / var(--wing,0px) 100% no-repeat,
-    var(--lancet) right center / var(--wing,0px) 100% no-repeat,
     linear-gradient(45deg,transparent 48%,#bc9b5721 49% 51%,transparent 52%) 0 0/19px 19px,
     linear-gradient(-45deg,transparent 48%,#bc9b5721 49% 51%,transparent 52%) 0 0/19px 19px,
     linear-gradient(#0a1c34,#173e59 52%,#0a1c34);
@@ -261,3 +259,17 @@
 .embedded.meditating .visual-panel .sacred-media figcaption button {
   color:inherit;background:transparent;border-color:#d6b37580;
 }
+.embedded.meditating .visual-panel .sacred-media {position:relative;}
+.embedded.meditating .visual-panel .sacred-media::before,
+.embedded.meditating .visual-panel .sacred-media::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  bottom:2px;
+  height:var(--panel-height,0px);
+  width:var(--wing,0px);
+  background:var(--angel) center / contain no-repeat;
+  filter:brightness(.87) saturate(.86);
+}
+.embedded.meditating .visual-panel .sacred-media::before {left:0;}
+.embedded.meditating .visual-panel .sacred-media::after {right:0;transform:scaleX(-1);}
