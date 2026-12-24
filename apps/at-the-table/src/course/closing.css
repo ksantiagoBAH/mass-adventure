@@ -1,0 +1,8 @@
+#main .closing .closing-step{display:block;font-size:28px;color:var(--gold);margin-top:20px}
+.closing fieldset{padding:0;margin:20px 0;border:0;min-width:0}
+.closing legend{padding:0;margin-bottom:10px;font-weight:700}
+#main .closing fieldset button{display:block;width:100%;text-align:left;margin:6px 0;border-radius:12px}
+#main .closing button:is([aria-pressed=true],.advance){background:var(--gold);color:#241c29}
+#main .closing button:hover{text-decoration:underline}
+#main .closing button:focus-visible{outline:3px solid white;outline-offset:2px}
+@media(max-width:800px){.closing .way-art{margin-bottom:24px}}

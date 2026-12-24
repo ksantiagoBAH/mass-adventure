@@ -1,4 +1,4 @@
-type Session={title:string;href:string;image:string;intro:string;guide?:[string,string,string,string]};
+type Session={title:string;href:string;image:string;intro:string};
 export const sessions:Session[]=[
  {title:'Introduction to OCIA',href:'journey',image:'course/0',intro:'Find out what to expect, who walks with you and where to bring your questions.'},
  {title:'Who Is Jesus?',href:'jesus',image:'gallery/christ',intro:'Follow Jesus from Bethlehem to the empty tomb in seven narrated paintings.'},
@@ -14,12 +14,8 @@ export const sessions:Session[]=[
  {title:'Stations of the Cross',href:'session/stations',image:'course/5',intro:'Pray the fourteen Stations of the Cross, from the judgment hall to the tomb.'},
  {title:'Preparing for the Easter Vigil',href:'session/vigil',image:'vigil/1',intro:'Light the Paschal candle and follow the four parts of the Vigil, from the new fire to the Eucharist.'},
  {title:'Holy Week',href:'session/holy-week',image:'holy-week/1',intro:'Walk with Jesus from Palm Sunday to Easter morning in eight daily reflections.'},
- {title:'Reconciliation & Vigil Preparation',href:'session/practice',image:'sacraments/3',intro:'Prepare for the parish rehearsal with your sponsor and clarify your next steps.',
- guide:['The parish schedule brings sponsors and participants together in church for practice. If you are preparing for Baptism, you do not go to Confession before it. If you are already baptized, ask your parish team about the timing of Reconciliation.',
- 'Walk through the celebration with your sponsor. Where will you stand, and what questions would you like to ask the priest?','Explore Reconciliation','sacraments/reconciliation']},
- {title:'Mystagogy',href:'session/mystagogy',image:'course/8',intro:'Return to the Easter celebrations and discover how they shape life beyond OCIA.',
- guide:['Mystagogy means growing in understanding of the mysteries we have celebrated. Like the disciples who recognized Jesus in the breaking of bread at Emmaus, we look back on what happened and begin to see it more clearly.',
- 'Recall one sound, gesture or word from the Vigil. Share it with your sponsor and choose a way to stay connected with the parish this month.','Return to the Mass','map']}
+ {title:'Reconciliation & Vigil Preparation',href:'session/practice',image:'sacraments/3',intro:'Find your next step, practice asking for help and make a rehearsal plan with your sponsor.'},
+ {title:'Mystagogy',href:'session/mystagogy',image:'course/8',intro:'Walk the road to Emmaus, revisit a sign from Easter and choose a way to serve this week.'}
 ];
 export const imageFor=(s:Session)=>import.meta.env.BASE_URL+s.image+'.webp';
 export const numberFor=(i:number)=>String(i+1).padStart(2,'0');

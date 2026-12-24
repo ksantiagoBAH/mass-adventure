@@ -80,7 +80,7 @@ export function Frontispiece({heading,feature,last}:{heading:RefObject<HTMLHeadi
     <h1 ref={heading} tabIndex={-1}>{t(s.title)}</h1>
     <p>{locale==='en'?s.intro:copy[locale][0]}</p>
     <div className="course-actions">
-     <a href={'#'+s.href}>{t(s.guide?'Open guide':'Open lesson')} <span>→</span></a>
+     <a href={'#'+s.href}>{t('Open lesson')} <span>→</span></a>
      <button onClick={browse}>{t('Your OCIA journey')} ↓</button>
     </div>
    </div>

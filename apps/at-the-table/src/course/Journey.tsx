@@ -1,4 +1,4 @@
-import {useEffect,useState,type RefObject} from 'react';
+import {useEffect,useState} from 'react';
 import {useLanguage} from '../Language';
 import {nextFeature,imageFor,numberFor,sessionFor,sessions} from './schedule';
 
@@ -56,7 +56,7 @@ export function Course({feature,progress,massCount,total}:{feature:Feature;progr
      <a href={'#'+s.href} aria-current={feature.index===i?'step':undefined}>
       <div className="course-picture"><img src={imageFor(s)} loading={i<4?'eager':'lazy'} alt=""/></div>
       <span className="course-index">{numberFor(i)}</span>
-      <div className="course-text"><small>{[feature.index===i?t(feature.label):'',s.guide?t('Guide'):checked?'✓ '+t('complete'):''].filter(Boolean).join(' · ')}</small>
+      <div className="course-text"><small>{[feature.index===i?t(feature.label):'',checked?'✓ '+t('complete'):''].filter(Boolean).join(' · ')}</small>
        <h3>{t(s.title)}</h3>{i===8&&massCount>0&&<span>{massCount} / {total} {t('complete')}</span>}
       </div>
      </a>
@@ -67,24 +67,4 @@ export function Course({feature,progress,massCount,total}:{feature:Feature;progr
    })}
   </ol>
  </section>;
-}
-
-export function Guide({heading}:{heading:RefObject<HTMLHeadingElement|null>}){
- const i=sessionFor(location.hash);
- useEffect(()=>{
-  window.scrollTo(0,0);
-  heading.current?.focus({preventScroll:true});
- },[i,heading]);
- const s=sessions[i];
- if(!s?.guide)return <p className="page"><a href="#home">Return home</a></p>;
- return <article className="course-guide" lang="en">
-  <a href="#home">← Your OCIA journey</a>
-  <div><img src={imageFor(s)} alt=""/><div>
-   <small>Guide {numberFor(i)}</small>
-   <h1 ref={heading} tabIndex={-1}>{s.title}</h1>
-   <p>{s.guide[0]}</p><h2>With your sponsor</h2><p>{s.guide[1]}</p>
-   <a href={'#'+s.guide[3]}>{s.guide[2]} →</a>
-  </div></div>
-  <a href={i<15?'#'+sessions[i+1].href:'#home'}>{i<15?'Next · '+sessions[i+1].title:'Back to your journey'} →</a>
- </article>;
 }

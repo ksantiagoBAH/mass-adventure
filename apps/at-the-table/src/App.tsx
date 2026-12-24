@@ -26,7 +26,9 @@ import SiteFooter from './SiteFooter';
 import {flushSync} from 'react-dom';
 import {Lent} from './lent/Lent';
 import {nextFeature} from './course/schedule';
-import {Course,Guide,useProgress} from './course/Journey';
+import {ClosingLesson} from './course/ClosingLesson';
+import {sessions,sessionFor} from './course/schedule';
+import {Course,useProgress} from './course/Journey';
 import {Frontispiece} from './Frontispiece';
 import {Finder} from './Finder';
 type Saved={done:string[];notes:Record<string,string>;lastLesson?:string};
@@ -40,13 +42,14 @@ export default function App(){
  const all=units.flatMap(u=>u.lessons);
 
  const progress=useProgress();
+ const session=sessions[sessionFor(location.hash)];
  const feature=nextFeature(progress.done);
  const [{page,unitIndex,lessonIndex,quiz},setRoute]=useState(()=>readRoute());
  const [saved,setSaved]=useState(readSaved);const [storageWarning,setStorageWarning]=useState(false);
  const [answers,setAnswers]=useState<Record<number,number>>({});const [notice,setNotice]=useState('');
  const heading=useRef<HTMLHeadingElement>(null);const first=useRef(true);
  const unit=units[unitIndex];const lesson=unit.lessons[lessonIndex];
- useEffect(()=>{if(page==='jesus'||page==='saints')return;document.title=page==='chapter'?unit.title+' · At the Table':page==='notes'?t('Study notes')+' · '+lesson.title+' · At the Table':page==='walk'?lesson.title+' · At the Table':page==='holyWeek'?'Holy Week · At the Table':page==='vigil'?'Preparing for the Easter Vigil · At the Table':page==='stations'?'Stations of the Cross · At the Table':page==='lent'?'What Is Lent? · At the Table':page==='session'?'OCIA guide · At the Table':page==='sacraments'?'The Seven Sacraments · At the Table':page==='acts'?'How to pray with ACTS · At the Table':page==='advent'?'What is Advent? · At the Table':page==='year'?'The Liturgical Year · At the Table':page==='mass'?`${quiz?t('Check your understanding'):lesson.title} · At the Table`:page==='prayer'?'Prayer · At the Table':page==='bible'?'Books of the Bible · At the Table':page==='lessons'?'OCIA lessons · At the Table':'At the Table: An OCIA Companion';},[page,quiz,lesson.title,unit.title,t]);
+ useEffect(()=>{if(page==='jesus'||page==='saints')return;document.title=page==='chapter'?unit.title+' · At the Table':page==='notes'?t('Study notes')+' · '+lesson.title+' · At the Table':page==='walk'?lesson.title+' · At the Table':page==='holyWeek'?'Holy Week · At the Table':page==='vigil'?'Preparing for the Easter Vigil · At the Table':page==='stations'?'Stations of the Cross · At the Table':page==='lent'?'What Is Lent? · At the Table':page==='session'?(session?.title+' · At the Table'):page==='sacraments'?'The Seven Sacraments · At the Table':page==='acts'?'How to pray with ACTS · At the Table':page==='advent'?'What is Advent? · At the Table':page==='year'?'The Liturgical Year · At the Table':page==='mass'?`${quiz?t('Check your understanding'):lesson.title} · At the Table`:page==='prayer'?'Prayer · At the Table':page==='bible'?'Books of the Bible · At the Table':page==='lessons'?'OCIA lessons · At the Table':'At the Table: An OCIA Companion';},[page,quiz,lesson.title,unit.title,t,session?.title]);
  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(saved));setStorageWarning(false)}catch{setStorageWarning(true)}},[saved]);
  useEffect(()=>{
   function syncRoute(){
@@ -90,7 +93,7 @@ export default function App(){
  {page==='vigil'&&<Vigil heading={heading} complete={progress.done.includes('session/vigil')} toggle={()=>progress.toggle('session/vigil')}/>}
  {page==='stations'&&<Stations heading={heading} complete={progress.done.includes('session/stations')} toggle={()=>progress.toggle('session/stations')}/>}
  {page==='lent'&&<Lent heading={heading} complete={progress.done.includes('session/lent')} toggle={()=>progress.toggle('session/lent')}/>}
- {page==='session'&&<Guide heading={heading}/>}
+ {page==='session'&&<ClosingLesson key={session?.href} session={session} heading={heading} complete={progress.done.includes(session?.href)} toggle={()=>progress.toggle(session.href)}/>}
  {page==='home'&&<><Frontispiece heading={heading} feature={feature} last={progress.last?.replace(/^(mass|notes)\//,'walk/')||(saved.lastLesson?'walk/'+resume.id:'')}/>
  <Course feature={feature} progress={progress} massCount={saved.done.length} total={all.length}/>
  <PrayerHub onOpen={openPrayer}/>
