@@ -456,3 +456,12 @@ html:has(.finder[open]) {overflow:hidden}
     @keyframes turn-mobile-sky {from{clip-path:circle(0 at 73% 61%)}to{clip-path:circle(150vmax at 73% 61%)}}
   }
 }
+
+/* Keep the header background full width while clearing system controls. */
+@media (display-mode: standalone) {
+  body.themed-app #root>header {
+    padding-top:calc(10px + env(safe-area-inset-top, 0px));
+    padding-left:max(4%, env(safe-area-inset-left, 0px));
+    padding-right:max(4%, env(safe-area-inset-right, 0px));
+  }
+}

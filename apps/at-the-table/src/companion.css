@@ -106,3 +106,10 @@ html[data-size="2"] .way-reading>div:first-child{font-size:clamp(27px,2.5vw,38px
  #main .prayer-tabs button{flex-direction:row;font-size:13px}
  #main .prayer-tabs .lancet{width:36px}
 }
+
+@media (display-mode: standalone) and (max-width: 760px) {
+  #main .companion-bar {
+    padding-left:max(12px, env(safe-area-inset-left, 0px));
+    padding-right:max(12px, env(safe-area-inset-right, 0px));
+  }
+}
