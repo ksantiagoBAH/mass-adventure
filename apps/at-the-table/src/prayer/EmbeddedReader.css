@@ -239,3 +239,25 @@
 .embedded.meditating .reading-panel {height:auto;align-self:start;max-height:100%;}
 .embedded.meditating .prayer-pages,
 .embedded.meditating .prayer-pages .prayer-text {flex:0 1 auto;}
+
+/* Paint the unused space behind the uncropped video or still. */
+.embedded.meditating .visual-panel .sacred-media {
+  border:1px solid #b69961;
+  box-shadow:0 2px 6px #10243b1c;
+}
+.embedded.meditating .visual-panel .sacred-media :is(video,img) {
+  background:
+    var(--lancet) left center / var(--wing,0px) 100% no-repeat,
+    var(--lancet) right center / var(--wing,0px) 100% no-repeat,
+    linear-gradient(45deg,transparent 48%,#bc9b5721 49% 51%,transparent 52%) 0 0/19px 19px,
+    linear-gradient(-45deg,transparent 48%,#bc9b5721 49% 51%,transparent 52%) 0 0/19px 19px,
+    linear-gradient(#0a1c34,#173e59 52%,#0a1c34);
+  object-position:center;
+  border-block:2px solid #c59d5e;
+}
+.embedded.meditating .visual-panel .sacred-media figcaption {
+  background:#102740;color:#ffe5af;
+}
+.embedded.meditating .visual-panel .sacred-media figcaption button {
+  color:inherit;background:transparent;border-color:#d6b37580;
+}

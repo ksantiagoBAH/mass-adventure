@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 280" fill="none" stroke="#dcb976" stroke-width="1">
+ <defs>
+  <radialGradient id="glass"><stop stop-color="#397795"/><stop offset=".62" stop-color="#184262"/><stop offset="1" stop-color="#0f2844"/></radialGradient>
+  <path id="star" d="M0-8 1.6-1.6 6 0 1.6 1.6 0 8-1.6 1.6-6 0-1.6-1.6Z" fill="#f8dc96" stroke="none"/>
+  <g id="leaf">
+   <path d="M0 0Q-23-17 0-46Q23-17 0 0Z" fill="#1c5970"/>
+   <path d="M0-8Q-10-21 0-36Q10-21 0-8Z" fill="#439099" stroke="#88b6ae" stroke-width=".7"/>
+   <path d="M0-39V-10" stroke="#efd8a6"/>
+   <circle cy="-51" r="1.7" fill="#f4cd7c"/>
+  </g>
+  <g id="pair"><use href="#leaf"/><use href="#leaf" transform="rotate(45)"/></g>
+  <g id="arch">
+   <path d="M20 140V97Q20 53 90 12Q160 53 160 97V140" stroke-width="1.6"/>
+   <path d="M25 140V97Q25 55 90 18Q155 55 155 97V140" stroke-opacity=".65"/>
+   <path d="M31 140V97Q31 60 90 25Q149 60 149 97V140" fill="url(#glass)" stroke-width=".7"/>
+   <path d="M32 103Q71 85 90 26Q109 85 148 103M90 33V76" stroke-opacity=".7"/>
+   <use href="#star" x="90" y="56"/><use href="#star" x="54" y="71"/><use href="#star" x="126" y="71"/>
+   <path d="M7 79Q20 44 65 12H7ZM173 79Q160 44 115 12H173Z" stroke-opacity=".5"/>
+   <use href="#star" x="24" y="27"/><use href="#star" x="156" y="27"/>
+  </g>
+ </defs>
+ <use href="#arch"/><use href="#arch" transform="rotate(180 90 140)"/>
+ <g transform="translate(90 140)">
+  <circle r="61" fill="#0a1e37" stroke-width="2"/><circle r="56"/>
+  <use href="#pair"/><use href="#pair" transform="rotate(90)"/><use href="#pair" transform="rotate(180)"/><use href="#pair" transform="rotate(270)"/>
+  <circle r="14" fill="#852f3c" stroke-width="2"/><use href="#star" transform="scale(1.35)"/>
+  <use href="#star" x="-80"/><use href="#star" x="80"/>
+ </g>
+</svg>

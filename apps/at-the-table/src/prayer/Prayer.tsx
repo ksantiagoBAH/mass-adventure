@@ -1,3 +1,4 @@
+import lancet from './lancet.svg?inline';
 import {Shelf} from './Shelf';
 import {useEffect, useRef, useState} from 'react';
 import type {RefObject} from 'react';
@@ -27,7 +28,28 @@ function styleReader(frame: HTMLIFrameElement) {
   style.textContent = readerStyles;
   doc.head.appendChild(style);
   syncPalette(frame);
+  doc.documentElement.style.setProperty('--lancet', 'url("'+lancet+'")');
+  let media:HTMLVideoElement|HTMLImageElement|null=null;
+  function fit(){
+    if(!media)return;
+    const ratio='videoWidth' in media?media.videoWidth/media.videoHeight:media.naturalWidth/media.naturalHeight;
+    const wing=(media.clientWidth-media.clientHeight*(ratio||2))/2;
+    media.style.setProperty('--wing',Math.max(0,wing)+'px');
+  }
+  const observer=new ResizeObserver(fit);
   const syncSession = () => {
+    const next=doc.querySelector<HTMLVideoElement|HTMLImageElement>('.visual-panel .sacred-media :is(video,img)');
+    if(next!==media){
+      observer.disconnect();
+      media?.removeEventListener('loadedmetadata',fit);
+      media?.removeEventListener('load',fit);
+      media=next;
+      if(media){
+        observer.observe(media);
+        media.addEventListener('loadedmetadata',fit);
+        media.addEventListener('load',fit);
+      }
+    }
     frame.classList.toggle('in-prayer', !!doc.querySelector('.embedded.meditating'));
   };
   new MutationObserver(syncSession).observe(doc.body, {childList:true, subtree:true});
