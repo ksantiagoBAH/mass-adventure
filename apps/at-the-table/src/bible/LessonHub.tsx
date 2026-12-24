@@ -15,6 +15,9 @@ export default function LessonHub({onNavigate,headingRef,compact=false}:{onNavig
   <ActsLink/>
   <a className="sc-card" href="#sacraments" lang="en"><img src={import.meta.env.BASE_URL+'sacraments/2.webp'} alt="" loading="lazy"/><span><small>Signs of grace</small>The Seven Sacraments</span><b aria-hidden="true">→</b></a>
   <a className="sc-card" href="#session/lent" lang="en"><img src={import.meta.env.BASE_URL+'lent/desert.webp'} alt="" loading="lazy"/><span><small>Into the desert</small>What Is Lent?</span><b aria-hidden="true">→</b></a>
+  <a className="sc-card" href="#session/stations" lang="en"><img src={import.meta.env.BASE_URL+'course/5.webp'} alt="" loading="lazy"/><span><small>The Way of the Cross</small>Stations of the Cross</span><b aria-hidden="true">→</b></a>
+  <a className="sc-card" href="#session/vigil" lang="en"><img src={import.meta.env.BASE_URL+'vigil/1.webp'} alt="" loading="lazy"/><span><small>From darkness to light</small>Preparing for the Easter Vigil</span><b aria-hidden="true">→</b></a>
+  <a className="sc-card" href="#session/holy-week" lang="en"><img src={import.meta.env.BASE_URL+'holy-week/1.webp'} alt="" loading="lazy"/><span><small>From palms to Easter</small>Holy Week</span><b aria-hidden="true">→</b></a>
   <div className="lesson-hub-grid">{lessons.map((lesson,index)=><button className="lesson-hub-card" key={lesson.page} onClick={()=>onNavigate(lesson.page)}><span className="lesson-hub-number" aria-hidden="true">{['I','II','III'][index]}</span><span className="hub-window"><WindowArt id={lesson.art} decorative lazy={compact}/></span><span className="eyebrow">{lesson.meta}</span><h2>{lesson.title}</h2><p>{lesson.detail}</p><strong>{lesson.label} →</strong></button>)}</div>
  </section>;
 }

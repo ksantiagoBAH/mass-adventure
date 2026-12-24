@@ -72,7 +72,7 @@
   height: auto;
   max-height: 56dvh;
   object-fit: contain;
-  background: var(--ink);
+  background: transparent;
 }
 .embedded .setup-grid .sacred-media figcaption {
   font: italic 18px/1.25 var(--print);
@@ -170,4 +170,44 @@
     grid-template-rows: minmax(0, .43fr) minmax(0, .57fr);
   }
   .embedded.meditating .reader h2 { margin-bottom: 6px; }
+}
+
+
+/* The picture and playback bar stay put as prayers change. */
+.embedded.meditating .visual-panel .sacred-media { background:var(--paper); border-radius:12px; }
+.embedded.meditating .bead-panel { border:0; padding:3px 6px; margin-top:4px; }
+.embedded.meditating .bead-panel .eyebrow { display:none; }
+.embedded.meditating .beads { margin:0; }
+.embedded.meditating .reading-panel { padding:0; border-radius:12px; overflow:hidden; }
+.embedded.meditating .reading-panel > .preferences { padding:6px 14px; background:color-mix(in srgb,var(--ink) 4%,var(--paper)); }
+.embedded.meditating .prayer-pages {
+  display:flex; flex-direction:column; overflow:hidden; padding:8px 18px 12px;
+  font-size:clamp(19px, 3.4vw, 25px);
+}
+.embedded.meditating .page-heading-row,.embedded .page-turn {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.embedded.meditating .page-heading-row { min-height:36px; margin-bottom:5px; }
+.embedded.meditating .page-heading-row h2 { font-size:18px; line-height:1.1; margin:0; color:var(--cinnabar); }
+.embedded .page-turn { font:600 12px var(--sans); white-space:nowrap; }
+.embedded .page-turn button { background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:50%; width:34px; height:34px; padding:0; font:24px/1 Georgia,serif; }
+.embedded .page-turn button:disabled { opacity:.4; }
+.embedded .page-turn button:enabled:hover { background:var(--line); }
+.embedded.meditating .prayer-pages .prayer-text {
+  flex:1; min-height:0; line-height:1.35; overflow:hidden; margin:0;
+  columns:1; column-gap:0; column-fill:auto; overflow-wrap:anywhere; white-space:normal;
+}
+.embedded.meditating .prayer-pages .spoken { background:color-mix(in srgb,var(--cinnabar) 12%,transparent); }
+@media(max-width:850px) {
+  .embedded.meditating .session-content { gap:5px; }
+  .embedded.meditating .meditation-grid {
+    grid-template-rows: clamp(142px, calc(56.25vw + 68px), 100% - 286px) minmax(0,1fr);
+    gap:5px;
+  }
+}
+@media(max-width:450px), (max-height:700px) {
+  .embedded.meditating .prayer-pages { padding:4px 10px 6px; font-size:18px; }
+  .embedded.meditating .page-heading-row h2 { font-size:16px; }
+  .embedded.meditating .reading-panel > .preferences { padding:3px 8px; }
+  .embedded.meditating .audio-controls { padding-block:4px; }
 }

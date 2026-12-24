@@ -44,12 +44,19 @@ for(const mobile of [false,true]){
    await cards.nth(i).click();
    await p.waitForURL(base+'#'+path);
    await p.locator('.course').waitFor({state:'detached'});
-   if(i===11){
-    await p.locator('.course-guide > a:last-child').click();
-    await p.locator('.course-guide h1').filter({hasText:'Preparing for the Easter Vigil'}).waitFor();
-    await p.waitForFunction(()=>scrollY===0);
+   if(i===3){
+    const rosary=p.frameLocator(".prayer-frame");
+    const art=rosary.locator(".setup-grid .sacred-media :is(img,video)").first();
+    await art.waitFor();
+    assert.equal(await art.evaluate(el=>getComputedStyle(el).backgroundColor),"rgba(0, 0, 0, 0)");
+    await rosary.getByRole("button",{name:/Start Rosary/i}).click();
+    await rosary.getByRole("heading",{name:"Sign of the Cross",exact:true}).waitFor();
+    assert.equal(p.frames().length,2);
    }
-   if(i>=11)await p.locator('.course-guide img').evaluate(img=>img.decode());
+   if(i===11)await p.locator(".way h1").waitFor();
+   if(i===12)await p.locator(".vigil h1").waitFor();
+   if(i===13)await p.locator(".holy-week h1").waitFor();
+   if(i>=14)await p.locator('.course-guide img').evaluate(img=>img.decode());
   }
   await p.goto(base+'#home');
   assert.equal(await hero.getAttribute('href'),'#jesus');

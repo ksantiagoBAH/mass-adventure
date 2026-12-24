@@ -23,7 +23,7 @@ for (const mobile of [false,true]){
     assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
     if(!i){await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:'/private/tmp/acts'+mobile+'.jpg',fullPage:mobile})}
     await p.locator('.acts-links a').last().click();
-    await p.waitForURL('**/#mass/*');
+    await p.waitForURL('**/#walk/*');
     await p.locator('.acts').waitFor({state:'detached'});await p.goto(base+'#acts');
   }
   await p.locator('.acts-controls button').first().click();

@@ -11,15 +11,9 @@ export const sessions:Session[]=[
  {title:'The Catholic Mass',href:'map',image:'course/3',intro:'Walk through the Mass, from the gathering of the community to the dismissal.'},
  {title:'The Seven Sacraments',href:'sacraments',image:'sacraments/0',intro:'Explore seven visible signs of grace and discover what each means for your journey.'},
  {title:'What Is Lent?',href:'session/lent',image:'lent/desert',intro:'Walk with Jesus into the desert and choose a way to pray, fast and give this week.'},
- {title:'Stations of the Cross',href:'session/stations',image:'course/5',intro:'Follow Jesus on the way to Calvary, one pause at a time.',
- guide:['Look along the walls of a Catholic church for fourteen numbered scenes. At each station, people pause to remember a moment of the Passion and pray. At the fifth station, Simon of Cyrene helps carry the cross.',
- 'Who helped you carry a burden? Pray for that person, then think of someone whose burden you could share.','At the foot of the cross','jesus/cross']},
- {title:'Preparing for the Easter Vigil',href:'session/vigil',image:'course/6',intro:'Bring your questions about the night of light, Scripture, initiation and Eucharist.',
- guide:['The Vigil begins after nightfall. The light of the Easter candle spreads through the church. We listen to the story of salvation, celebrate initiation and gather for the Eucharist. Your part depends on the sacraments you have already received.',
- 'Ask your sponsor where to meet, what you will be asked to say and which sacraments you will celebrate.','Review the sacraments','sacraments']},
- {title:'Holy Week',href:'session/holy-week',image:'course/7',intro:'Follow the journey from the palms of Jerusalem to Easter morning.',
- guide:['Palm Sunday opens Holy Week. On Holy Thursday evening we remember the Last Supper. Good Friday brings us to the cross. On Holy Saturday we wait at the tomb until the celebration of the Resurrection begins at the Easter Vigil.',
- 'Read the Last Supper story with your sponsor. What do you notice when Jesus puts bread into the hands of his friends?','Visit the Last Supper','jesus/supper']},
+ {title:'Stations of the Cross',href:'session/stations',image:'course/5',intro:'Pray the fourteen Stations of the Cross, from the judgment hall to the tomb.'},
+ {title:'Preparing for the Easter Vigil',href:'session/vigil',image:'vigil/1',intro:'Light the Paschal candle and follow the four parts of the Vigil, from the new fire to the Eucharist.'},
+ {title:'Holy Week',href:'session/holy-week',image:'holy-week/1',intro:'Walk with Jesus from Palm Sunday to Easter morning in eight daily reflections.'},
  {title:'Reconciliation & Vigil Preparation',href:'session/practice',image:'sacraments/3',intro:'Prepare for the parish rehearsal with your sponsor and clarify your next steps.',
  guide:['The parish schedule brings sponsors and participants together in church for practice. If you are preparing for Baptism, you do not go to Confession before it. If you are already baptized, ask your parish team about the timing of Reconciliation.',
  'Walk through the celebration with your sponsor. Where will you stand, and what questions would you like to ask the priest?','Explore Reconciliation','sacraments/reconciliation']},
@@ -37,7 +31,7 @@ export function sessionFor(hash:string){
  const path=hash.replace(/^#/,'');
  const i=sessions.findIndex(s=>path===s.href||path.startsWith(s.href+'/'));
  if(i!==-1)return i;
- if(path.startsWith('mass/')||path.startsWith('check/'))return 8;
+ if(path.startsWith('chapter/')||path.startsWith('walk/')||path.startsWith('mass/')||path.startsWith('notes/')||path.startsWith('check/'))return 8;
  if(['prayer','prayer/mysteries'].includes(path))return 3;
  return -1;
 }

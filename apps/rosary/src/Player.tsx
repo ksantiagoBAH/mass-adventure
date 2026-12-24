@@ -1,3 +1,4 @@
+import { PrayerPages } from './PrayerPages';
 import { useEffect, useRef, useState } from 'react';
 import { readSaved, save } from './storage';
 import type { NarrationRecording } from './data/narration';
@@ -43,12 +44,14 @@ export function Player({ recording, timing, text, title, auto, advance, previous
   }, [phraseIndex, follow, playing]);
   const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
   return <>
-    <div className="reader" role="region" aria-label="Prayer text" tabIndex={0} onWheel={() => setFollow(false)} onTouchMove={() => setFollow(false)} style={{ fontSize }}>
+    {next && new URLSearchParams(location.search).has('embedded')
+      ? <PrayerPages {...{title, text, timing, time, fontSize, playing}}/>
+      : <div className="reader" role="region" aria-label="Prayer text" tabIndex={0} onWheel={() => setFollow(false)} onTouchMove={() => setFollow(false)} style={{ fontSize }}>
       <p className="eyebrow">{auto ? 'Follow the voice · Rest in prayer' : 'Read at your own pace'}</p>
       <h2>{title}</h2>
       <div className="prayer-text">{phrases.length ? phrases.map((phrase, index) => <span key={index} ref={index === phraseIndex ? active : undefined} className={index === phraseIndex ? 'spoken' : ''}>{phrase.text}{' '}</span>) : text}</div>
       {!follow && <button className="quiet follow" onClick={() => setFollow(true)}>Follow voice ↓</button>}
-    </div>
+    </div>}
     <div className="audio-controls">
       <audio ref={audio} key={activeKey} src={recording?.source} preload="metadata" onLoadedMetadata={() => { setDuration(audio.current?.duration || 0); setTime(0); }} onTimeUpdate={() => setTime(audio.current?.currentTime || 0)} onEnded={() => { if (auto && advance) advance(); else setPlaying(false); }} onError={() => { setError('This recording could not load. Try Replay, or continue at your own pace.'); setPlaying(false); }}/>
       <div className="transport">

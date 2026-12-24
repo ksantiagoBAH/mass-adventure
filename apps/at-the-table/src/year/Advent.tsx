@@ -67,7 +67,7 @@ export function Advent({heading}:{heading:RefObject<HTMLHeadingElement|null>}){
    <div><small>Look around at Mass</small>
     <h2>Why the change in color?</h2>
     <p>Violet vestments signal a time of preparation. On the third Sunday, the priest may wear rose, the color of the wreath’s third candle. It’s a moment of joy as Christmas draws near.</p>
-    <p>Listen after the Kyrie. On Advent Sundays we leave out the <a href="#mass/gloria">Gloria</a>. When it returns at Christmas, listen for the words the angels sang at Jesus’ birth.</p>
+    <p>Listen after the Kyrie. On Advent Sundays we leave out the <a href="#walk/gloria">Gloria</a>. When it returns at Christmas, listen for the words the angels sang at Jesus’ birth.</p>
     <p>One common tradition names the candles hope, peace, joy and love. At home, light one more candle each Sunday. As the light grows, pray together.</p>
     <blockquote>Come, Lord Jesus. Help me recognize you in the person who needs my time today. Amen.</blockquote>
     <p><a href="#acts">Explore the ACTS prayer guide →</a></p>

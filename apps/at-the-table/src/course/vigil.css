@@ -1,0 +1,24 @@
+#main .vigil {background:radial-gradient(ellipse at top left,#33293a,#10121e 82%)}
+#main .vigil.scene-1 {background:#0b0d16}
+#main .vigil.scene-2 {background:linear-gradient(120deg,#12273c,#141623)}
+#main .vigil.scene-3 {background:linear-gradient(125deg,#553341,#251e2e)}
+#main .vigil.scene-4 {background:linear-gradient(125deg,#584038,#29232e)}
+#main .vigil.scene-5 {background:linear-gradient(125deg,#79502d,#33201e)}
+#main .vigil.scene-6 {background:linear-gradient(125deg,#fae4b1,#fff9eb);color:#362019;--gold:#713516;--thread:#71351655;--line:1px solid var(--thread)}
+#main .vigil.scene-6 .way-next {background:#713516;color:#fff9eb}
+.vigil.scene-6 .way-voice audio {color-scheme:light}
+.vigil-part {display:flex;align-items:center;gap:18px;border-top:var(--line);padding:13px 0;text-decoration:none}
+.vigil-part:hover {text-decoration:underline}
+.vigil .way-parts span {color:var(--gold);font-size:clamp(12px,2.6vw,17px);text-align:center}
+.vigil .way-painting {position:relative}
+.vigil .unlit img {filter:brightness(.09);mask-image:radial-gradient(circle at 50% 25%,transparent 6%,#000 12%)}
+#main .vigil button.ignite {position:absolute;bottom:14%;width:auto;height:auto;padding:12px 18px;font:600 15px var(--sans);background:#ffdf9c;color:#291908;box-shadow:0 0 42px #ffa04055}
+#main .vigil button.ignite:hover {background:#fff2c9}
+@media(prefers-reduced-motion:no-preference){
+ .vigil.scene-1 .lit img {animation:spread-light 2.6s ease-out both}
+ @keyframes spread-light {
+  from {filter:brightness(.25);clip-path:circle(5% at 50% 24%)}
+  to {filter:brightness(1);clip-path:circle(100% at 50% 24%)}
+ }
+}
+@media(max-width:800px){.vigil .way-art{aspect-ratio:2.1}}

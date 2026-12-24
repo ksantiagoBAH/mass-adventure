@@ -1,3 +1,7 @@
+import {MassChapter,MassMap,MassWalk} from './MassWalk';
+import {HolyWeek} from './course/HolyWeek';
+import {Vigil} from './course/Vigil';
+import {Stations} from './course/Stations';
 import Prayer from './prayer/Prayer';
 import PrayerHub from './prayer/PrayerHub';
 import type {Devotion} from './prayer/Prayer';
@@ -12,9 +16,9 @@ import {useEffect,useRef,useState} from 'react';
 import {units as englishUnits} from './content';
 import {useLanguage} from './Language';
 import {WindowArt} from './WindowArt';
-import LessonExperience,{PrayerCopyright,Icon} from './LessonExperience';
+import {PrayerCopyright,Icon} from './LessonExperience';
 import {useAppTheme} from './useAppTheme';
-import {readRoute,findLessons,type Page} from './study';
+import {readRoute,type Page} from './study';
 import QuickReference from './QuickReference';
 import GuideHeading from './GuideHeading';
 import BrandMark from './BrandMark';
@@ -34,19 +38,31 @@ export default function App(){
  const {theme,toggleTheme}=useAppTheme();
  const {locale,setLocale,t,units,sources,stages,glossary,questions}=useLanguage();
  const all=units.flatMap(u=>u.lessons);
- const initial=readRoute();
+
  const progress=useProgress();
  const feature=nextFeature(progress.done);
- const [page,setPage]=useState<Page>(initial.page);
+ const [{page,unitIndex,lessonIndex,quiz},setRoute]=useState(()=>readRoute());
  const [saved,setSaved]=useState(readSaved);const [storageWarning,setStorageWarning]=useState(false);
- const [unitIndex,setUnitIndex]=useState(initial.unitIndex);const [lessonIndex,setLessonIndex]=useState(initial.lessonIndex);const [query,setQuery]=useState('');
- const [quiz,setQuiz]=useState(initial.quiz);const [answers,setAnswers]=useState<Record<number,number>>({});const [notice,setNotice]=useState('');
+ const [answers,setAnswers]=useState<Record<number,number>>({});const [notice,setNotice]=useState('');
  const heading=useRef<HTMLHeadingElement>(null);const first=useRef(true);
  const unit=units[unitIndex];const lesson=unit.lessons[lessonIndex];
- useEffect(()=>{if(page==='jesus'||page==='saints')return;document.title=page==='lent'?'What Is Lent? · At the Table':page==='session'?'OCIA guide · At the Table':page==='sacraments'?'The Seven Sacraments · At the Table':page==='acts'?'How to pray with ACTS · At the Table':page==='advent'?'What is Advent? · At the Table':page==='year'?'The Liturgical Year · At the Table':page==='mass'?`${quiz?t('Check your understanding'):lesson.title} · At the Table`:page==='prayer'?'Prayer · At the Table':page==='bible'?'Books of the Bible · At the Table':page==='lessons'?'OCIA lessons · At the Table':'At the Table: An OCIA Companion';},[page,quiz,lesson.title,t]);
+ useEffect(()=>{if(page==='jesus'||page==='saints')return;document.title=page==='chapter'?unit.title+' · At the Table':page==='notes'?t('Study notes')+' · '+lesson.title+' · At the Table':page==='walk'?lesson.title+' · At the Table':page==='holyWeek'?'Holy Week · At the Table':page==='vigil'?'Preparing for the Easter Vigil · At the Table':page==='stations'?'Stations of the Cross · At the Table':page==='lent'?'What Is Lent? · At the Table':page==='session'?'OCIA guide · At the Table':page==='sacraments'?'The Seven Sacraments · At the Table':page==='acts'?'How to pray with ACTS · At the Table':page==='advent'?'What is Advent? · At the Table':page==='year'?'The Liturgical Year · At the Table':page==='mass'?`${quiz?t('Check your understanding'):lesson.title} · At the Table`:page==='prayer'?'Prayer · At the Table':page==='bible'?'Books of the Bible · At the Table':page==='lessons'?'OCIA lessons · At the Table':'At the Table: An OCIA Companion';},[page,quiz,lesson.title,unit.title,t]);
  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(saved));setStorageWarning(false)}catch{setStorageWarning(true)}},[saved]);
- useEffect(()=>{const handler=()=>{if(location.hash==='#main')return;const route=readRoute();setPage(route.page);setUnitIndex(route.unitIndex);setLessonIndex(route.lessonIndex);setQuiz(route.quiz);setAnswers({});};window.addEventListener('hashchange',handler);return()=>window.removeEventListener('hashchange',handler)},[]);
- useEffect(()=>{if(page==='mass'&&!quiz)setSaved(s=>s.lastLesson===lesson.id?s:{...s,lastLesson:lesson.id});},[page,quiz,lesson.id]);
+ useEffect(()=>{
+  function syncRoute(){
+   if(location.hash==='#main')return;
+   setRoute(readRoute());
+   setAnswers({});
+  }
+  window.addEventListener('hashchange',syncRoute);
+  window.addEventListener('pageshow',syncRoute);
+  syncRoute();
+  return ()=>{
+   window.removeEventListener('hashchange',syncRoute);
+   window.removeEventListener('pageshow',syncRoute);
+  };
+ },[]);
+ useEffect(()=>{if((page==='walk'||page==='notes'||page==='mass')&&!quiz)setSaved(s=>s.lastLesson===lesson.id?s:{...s,lastLesson:lesson.id});},[page,quiz,lesson.id]);
  useEffect(()=>{window.speechSynthesis?.cancel();if(first.current){first.current=false;return;}window.scrollTo(0,0);heading.current?.focus({preventScroll:true});},[page,unitIndex,lessonIndex,quiz]);
  useEffect(()=>()=>window.speechSynthesis?.cancel(),[]);
  // A circular wipe travels from the sun in the print. Keep other routes instant
@@ -58,22 +74,24 @@ export default function App(){
    }
    document.startViewTransition(()=>flushSync(toggleTheme));
  }
- function go(next:Page){setPage(next);location.hash=next;setNotice('')}
- function openPrayer(devotion:Devotion){setPage('prayer');location.hash=`prayer/${devotion}`;setNotice('')}
- function openLesson(u:number,i=0){setUnitIndex(u);setLessonIndex(i);setQuiz(false);setAnswers({});setPage('mass');location.hash=`mass/${units[u].lessons[i].id}`;setNotice('')}
- function next(){if(lessonIndex<unit.lessons.length-1)openLesson(unitIndex,lessonIndex+1);else {setQuiz(true);setAnswers({});location.hash=`check/${unit.id}`}}
+ function go(next:Page){location.hash=next;setNotice('')}
+ function openPrayer(devotion:Devotion){location.hash=`prayer/${devotion}`;setNotice('')}
+ function openLesson(u:number,i=0){location.hash=`walk/${units[u].lessons[i].id}`;setNotice('')}
  function toggleDone(){setSaved(s=>({...s,done:s.done.includes(lesson.id)?s.done.filter(id=>id!==lesson.id):[...s.done,lesson.id]}))}
- const filtered=findLessons(units,locale,query);
+
  const nextUnread=all.find(l=>!saved.done.includes(l.id));
  const resume=all.find(l=>l.id===saved.lastLesson)||nextUnread||all[0];
- const resumeUnit=units.findIndex(u=>u.lessons.includes(resume));
- return <><a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus()}}>{t("Skip to content")}</a><header><button className="brand" onClick={()=>go('home')} aria-label={t("At the Table home")}><BrandMark/><span>At the Table</span></button><nav aria-label={t("Main navigation")}>{(['home','lessons','prayer','map','journey'] as Page[]).map(p=><button key={p} aria-label={p==='journey'?t('OCIA & help'):undefined} aria-current={page===p||(page==='acts'&&p==='prayer')||(page==='mass'&&p==='map')||(['lent','session','bible','sacraments','advent','year','jesus','saints'].includes(page)&&p==='lessons')?'page':undefined} onClick={()=>go(p)}>{({lent:'What Is Lent?',session:'OCIA guide',sacraments:'The Seven Sacraments',acts:'How to pray with ACTS',advent:'What is Advent?',year:'The Liturgical Year',jesus:'Who is Jesus?',saints:'The Saints',home:t('Home'),prayer:t('Pray'),lessons:t('Lessons'),bible:t('Books of the Bible'),map:t('Mass map'),mass:t('Explore the Mass'),journey:t('OCIA & help'),resources:t('Resources'),visit:t('Your first Mass'),prayers:t('Prayer quick reference')})[p]}</button>)}</nav>
+
+ return <><a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus()}}>{t("Skip to content")}</a><header><button className="brand" onClick={()=>go('home')} aria-label={t("At the Table home")}><BrandMark/><span>At the Table</span></button><nav aria-label={t("Main navigation")}>{(['home','lessons','prayer','map','journey'] as Page[]).map(p=><button key={p} aria-label={p==='journey'?t('OCIA & help'):undefined} aria-current={page===p||(page==='acts'&&p==='prayer')||((page==='walk'||page==='notes'||page==='mass'||page==='chapter')&&p==='map')||(['holyWeek','vigil','stations','lent','session','bible','sacraments','advent','year','jesus','saints'].includes(page)&&p==='lessons')?'page':undefined} onClick={()=>go(p)}>{({chapter:t('Mass map'),notes:t('Study notes'),walk:t('Mass map'),holyWeek:'Holy Week',vigil:'Preparing for the Easter Vigil',stations:'Stations of the Cross',lent:'What Is Lent?',session:'OCIA guide',sacraments:'The Seven Sacraments',acts:'How to pray with ACTS',advent:'What is Advent?',year:'The Liturgical Year',jesus:'Who is Jesus?',saints:'The Saints',home:t('Home'),prayer:t('Pray'),lessons:t('Lessons'),bible:t('Books of the Bible'),map:t('Mass map'),mass:t('Explore the Mass'),journey:t('OCIA & help'),resources:t('Resources'),visit:t('Your first Mass'),prayers:t('Prayer quick reference')})[p]}</button>)}</nav>
  <Finder openLesson={openLesson}/>
- <label className="language-picker"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><span className="sr-only">Language / Idioma</span><select aria-label="Language / Idioma" value={locale} onChange={e=>{setLocale(e.target.value as 'en'|'es'|'pl'|'tl');setQuery('')}}><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="pl" lang="pl">Polski</option><option value="tl" lang="tl">Tagalog</option></select></label><button className="global-theme-toggle" aria-label={theme==='light'?t('Use night prayer mode'):t('Use light reading mode')} onClick={changeLight}><Icon name={theme==='light'?'moon':'sun'}/><span>{theme==='light'?t('Night mode'):t('Light mode')}</span></button><span className="header-label">{t("FAITH SEEKING UNDERSTANDING")}</span></header>
+ <label className="language-picker"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><span className="sr-only">Language / Idioma</span><select aria-label="Language / Idioma" value={locale} onChange={e=>{setLocale(e.target.value as 'en'|'es'|'pl'|'tl')}}><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="pl" lang="pl">Polski</option><option value="tl" lang="tl">Tagalog</option></select></label><button className="global-theme-toggle" aria-label={theme==='light'?t('Use night prayer mode'):t('Use light reading mode')} onClick={changeLight}><Icon name={theme==='light'?'moon':'sun'}/><span>{theme==='light'?t('Night mode'):t('Light mode')}</span></button><span className="header-label">{t("FAITH SEEKING UNDERSTANDING")}</span></header>
  <main id="main" tabIndex={-1}>{storageWarning&&<p className="warning">{t("Browser storage is unavailable. Your lesson progress will last for this visit only.")}</p>}
+ {page==='holyWeek'&&<HolyWeek heading={heading} complete={progress.done.includes('session/holy-week')} toggle={()=>progress.toggle('session/holy-week')}/>}
+ {page==='vigil'&&<Vigil heading={heading} complete={progress.done.includes('session/vigil')} toggle={()=>progress.toggle('session/vigil')}/>}
+ {page==='stations'&&<Stations heading={heading} complete={progress.done.includes('session/stations')} toggle={()=>progress.toggle('session/stations')}/>}
  {page==='lent'&&<Lent heading={heading} complete={progress.done.includes('session/lent')} toggle={()=>progress.toggle('session/lent')}/>}
  {page==='session'&&<Guide heading={heading}/>}
- {page==='home'&&<><Frontispiece heading={heading} feature={feature} last={progress.last||(saved.lastLesson?'mass/'+resume.id:'')}/>
+ {page==='home'&&<><Frontispiece heading={heading} feature={feature} last={progress.last?.replace(/^(mass|notes)\//,'walk/')||(saved.lastLesson?'walk/'+resume.id:'')}/>
  <Course feature={feature} progress={progress} massCount={saved.done.length} total={all.length}/>
  <PrayerHub onOpen={openPrayer}/>
  <section className="home-shortcuts" aria-label={t('Quick guides')}><button onClick={()=>go('journey')}><WindowArt id="peace" sizes="74px" decorative lazy/><span>{t('About OCIA')}</span><small>{t('Learn about becoming Catholic')}</small><Icon name="arrow"/></button><button onClick={()=>go('prayers')}><WindowArt id="our-father" sizes="74px" decorative lazy/><span>{t('Prayer quick reference')}</span><small>{t('Find familiar prayers and responses')}</small><Icon name="arrow"/></button></section>
@@ -86,36 +104,15 @@ export default function App(){
  {page==='lessons'&&<LessonHub onNavigate={go} headingRef={heading}/>}
  {page==='prayer'&&<Prayer headingRef={heading}/>}
  {page==='bible'&&<BibleLesson headingRef={heading}/>}
- {page==='map'&&<section className="page mass-map"><div className="page-heading"><p className="eyebrow">{t("YOUR GUIDE TO THE MASS")}</p><h1 ref={heading} tabIndex={-1}>{t("Four parts. One celebration.")}</h1><p>{t("Choose a part to explore. Each lesson explains what happens, what it means, and how to participate.")}</p></div>{saved.lastLesson&&<section className="resume-card">
-     <div className="resume-summary">
-       <WindowArt id={resume.id} decorative sizes="82px"/>
-       <div><p className="eyebrow">{t('YOUR LAST LESSON')}</p><h2>{resume.title}</h2><p>{units[resumeUnit].title} · {t('Lesson')} {units[resumeUnit].lessons.indexOf(resume)+1} {t('of')} {units[resumeUnit].lessons.length}</p></div>
-     </div>
-     <button className="primary" onClick={()=>openLesson(resumeUnit,units[resumeUnit].lessons.indexOf(resume))}>{t('Continue reading')} →</button>
-   </section>}
-   <div className="map-tools">
-     <div className="map-progress"><span>{saved.done.length} {t("of")} {all.length} {t("lessons explored")}</span><progress value={saved.done.length} max={all.length} aria-label={t("Lessons reviewed")}/></div>
-     <div className="map-search"><label htmlFor="search">{t("Find a lesson")}</label><input id="search" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('Try “Communion”')}/>{query.trim()&&<div className="search-results"><p role="status">{filtered.length} {t("results")}</p>{filtered.map(({l,ui,li,unit})=><button key={l.id} onClick={()=>{openLesson(ui,li);setQuery('')}}><WindowArt id={l.id} sizes="44px" decorative lazy/><span>{l.title}</span><small>{unit}</small><Icon name="arrow"/></button>)}{!filtered.length&&<><p>{t('Try a shorter phrase, such as Amen, Communion, or Gloria.')}</p><button onClick={()=>setQuery('')}>{t('Clear search')}</button></>}</div>}</div>
-   </div>
-   <div className="map-grid">{units.map((u,i)=>
-     <button className={`map-card map-${i}`} key={u.id} onClick={()=>openLesson(i)}>
-       <span className="map-window"><WindowArt id={mapWindows[u.id]} decorative/></span>
-       <span className="eyebrow"><span className="map-number">{i+1}</span>{u.verb}</span>
-       <h2>{u.title}</h2>
-       <p>{[t('We gather, pray, and prepare our hearts.'),t('We listen to Scripture and respond in faith.'),t('We give thanks and encounter Christ in the Eucharist.'),t('We go out to live the Gospel.')][i]}</p>
-       <span className="map-bottom">
-         <span>{locale==='pl'?`Liczba lekcji: ${u.lessons.length}`:<>{u.lessons.length} {t("lessons")}</>}</span>
-         <span className="section-progress">{saved.done.filter(id=>u.lessons.some(l=>l.id===id)).length}/{u.lessons.length} {t('explored')}</span>
-         <strong>{t("Explore →")}</strong>
-       </span>
-     </button>)}
-   </div>
-   <p className="map-hint">{t("No rush. You can revisit any lesson, anytime.")}</p></section>}
- {page==='mass'&&<section className="study page"><button className="text-button back-map" onClick={()=>go('map')}>{t("← Back to Mass map")}</button>{quiz&&<div className="page-heading"><p className="eyebrow">{t("PART")} {unitIndex+1} {t("OF 4 ·")} {unit.verb}</p><h1 ref={heading} tabIndex={-1}>{quiz?t('Check your understanding'):unit.title}</h1><p>{quiz?t('Take your time. You can try again.'):`${lessonIndex+1} / ${unit.lessons.length}`}</p></div>}<div className="study-layout">
- {quiz?<article className="lesson quiz"><div className="quiz-intro">
+ {page==='chapter'&&<MassChapter key={unit.id} heading={heading} index={unitIndex}/>}
+ {page==='map'&&<MassMap key={locale} heading={heading} done={saved.done} resume={saved.lastLesson}/>}
+ {(page==='walk'||page==='notes')&&<MassWalk notes={page==='notes'} key={locale+lesson.id} heading={heading} unit={unit} lesson={lesson}
+   explored={saved.done.includes(lesson.id)} toggle={toggleDone}/>}
+ {page==='mass'&&quiz&&<section className="study page"><button className="text-button back-map" onClick={()=>go('map')}>{t("← Back to Mass map")}</button><div className="page-heading"><p className="eyebrow">{t("PART")} {unitIndex+1} {t("OF 4 ·")} {unit.verb}</p><h1 ref={heading} tabIndex={-1}>{quiz?t('Check your understanding'):unit.title}</h1><p>{quiz?t('Take your time. You can try again.'):`${lessonIndex+1} / ${unit.lessons.length}`}</p></div><div className="study-layout">
+ <article className="lesson quiz"><div className="quiz-intro">
    <WindowArt id={mapWindows[unit.id]} sizes="96px" decorative/>
    <p className="eyebrow">{unit.title} {t("· KNOWLEDGE CHECK")}</p><h2>{t("See what you’ve learned.")}</h2><p>{t("Use these questions to check understanding. You can revisit the lessons and try again.")}</p>
- </div>{unit.quiz.map((q,i)=><fieldset key={q.question}><legend>{i+1}. {q.question}</legend>{q.options.map((option,oi)=><button key={option} className={`answer ${answers[i]===oi?(oi===q.answer?'correct':'incorrect'):''}`} aria-pressed={answers[i]===oi} onClick={()=>setAnswers(a=>({...a,[i]:oi}))}><span>{String.fromCharCode(65+oi)}</span>{option}</button>)}{answers[i]!==undefined&&<p className="feedback" role="status">{answers[i]===q.answer?t('Correct. '):t('Reconsider this answer. ')}{q.explanation}</p>}</fieldset>)}<div className="actions"><button className="secondary" onClick={()=>openLesson(unitIndex,lessonIndex)}>{t("Return to lesson")}</button>{unit.quiz.every((q,i)=>answers[i]===q.answer)&&<div className="section-recap" role="status"><h3>{t('Take this into your week')}</h3><p>{unit.intro}</p><p>{unit.lessons[unit.lessons.length-1].practice}</p><button className="primary" onClick={()=>unitIndex<units.length-1?openLesson(unitIndex+1):go('map')}>{unitIndex<units.length-1?t('Explore the next part →'):t('Return to Mass map →')}</button></div>}</div></article>:<LessonExperience key={`${locale}-${lesson.id}`} theme={theme} onTheme={toggleTheme} unit={unit} lesson={lesson} index={lessonIndex} done={saved.done} onSelect={i=>openLesson(unitIndex,i)} onComplete={toggleDone} onPrevious={()=>openLesson(unitIndex,lessonIndex-1)} onNext={next} onCompleteNext={()=>{if(!saved.done.includes(lesson.id))toggleDone();next()}} storageWarning={storageWarning}/>}</div></section>}
+ </div>{unit.quiz.map((q,i)=><fieldset key={q.question}><legend>{i+1}. {q.question}</legend>{q.options.map((option,oi)=><button key={option} className={`answer ${answers[i]===oi?(oi===q.answer?'correct':'incorrect'):''}`} aria-pressed={answers[i]===oi} onClick={()=>setAnswers(a=>({...a,[i]:oi}))}><span>{String.fromCharCode(65+oi)}</span>{option}</button>)}{answers[i]!==undefined&&<p className="feedback" role="status">{answers[i]===q.answer?t('Correct. '):t('Reconsider this answer. ')}{q.explanation}</p>}</fieldset>)}<div className="actions"><button className="secondary" onClick={()=>location.hash="walk/"+lesson.id}>{t("Return to lesson")}</button>{unit.quiz.every((q,i)=>answers[i]===q.answer)&&<div className="section-recap" role="status"><h3>{t('Take this into your week')}</h3><p>{unit.intro}</p><p>{unit.lessons[unit.lessons.length-1].practice}</p><button className="primary" onClick={()=>unitIndex<units.length-1?location.hash='chapter/'+units[unitIndex+1].id:go('map')}>{unitIndex<units.length-1?t('Explore the next part →'):t('Return to Mass map →')}</button></div>}</div></article></div></section>}
  {(page==='visit'||page==='prayers')&&<QuickReference mode={page} onOpen={openLesson} onMap={()=>go('map')}/>}
  {page==='journey'&&<section className="page narrow">
    <GuideHeading heading={heading} art="baptism" label={t("BECOMING. BELONGING. BELIEVING.")}

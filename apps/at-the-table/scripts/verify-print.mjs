@@ -40,10 +40,12 @@ for (const engine of [chromium,webkit]) {
     const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
     assert.deepEqual(axe.violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),[]);
     await page.keyboard.press('Enter');
-    await page.waitForURL('**/#mass/gloria');
+    await page.waitForURL('**/#walk/gloria');
+    await page.locator('.way-bar a[href="#map"]').click();
     await page.locator('.brand').click();
     await page.locator('.saved-ribbon').click();
-    await page.waitForURL('**/#mass/gloria');
+    await page.waitForURL('**/#walk/gloria');
+    await page.locator('.way-bar a[href="#map"]').click();
     await page.locator('.find-trigger').click();
     await page.keyboard.press('Escape');
     assert(!await page.locator('.finder').isVisible());

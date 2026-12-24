@@ -26,6 +26,12 @@ function styleReader(frame: HTMLIFrameElement) {
   style.textContent = readerStyles;
   doc.head.appendChild(style);
   syncPalette(frame);
+  const syncSession = () => {
+    frame.classList.toggle('in-prayer', !!doc.querySelector('.embedded.meditating'));
+  };
+  new MutationObserver(syncSession).observe(doc.body, {childList:true, subtree:true});
+  syncSession();
+
 }
 
 function syncPalette(frame: HTMLIFrameElement) {

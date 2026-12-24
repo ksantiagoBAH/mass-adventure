@@ -63,7 +63,7 @@ export default function LessonIllustration({id}:{id:string}){
             <span>{String(index+1).padStart(2,'0')} <i/> {lessons.length}</span>
             <button type="button" className="glass-next" aria-label={next} onClick={()=>move(1)}>→</button>
           </div>
-          {index!==start && <a className="glass-link" href={'#mass/'+current.id}
+          {index!==start && <a className="glass-link" href={'#walk/'+current.id}
             onClick={()=>dialog.current?.close()}>{t('Explore this lesson')} →</a>}
         </div>
       </div>

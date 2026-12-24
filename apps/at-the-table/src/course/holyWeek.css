@@ -1,0 +1,16 @@
+#main .holy-week{background:radial-gradient(ellipse at top left,#304438,#121f20 75%)}
+.week-cover{display:block;width:100%;border-radius:50% 50% 0 0;outline:1px solid #ffdf9c88;outline-offset:5px}
+.week-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:0 20px}
+#main .week-days a{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:var(--line);font:20px/1.15 var(--display);color:inherit;text-decoration:none}
+.week-days a:hover span{text-decoration:underline}
+.week-days small{display:block;font-size:10px;margin-bottom:4px}
+.week-days img{width:56px;height:64px;object-fit:cover;border-radius:28px 28px 0 0}
+.holy-week .way-parts span{color:var(--gold);font-size:clamp(12px,2.5vw,17px)}
+#main .holy-week:is(.scene-2,.scene-3,.scene-4){background:linear-gradient(125deg,#583d38,#231b25)}
+#main .holy-week.scene-5{background:linear-gradient(125deg,#594128,#251d23)}
+#main .holy-week.scene-6{background:linear-gradient(125deg,#461d27,#170f19)}
+#main .holy-week.scene-7{background:linear-gradient(125deg,#292539,#110f1a)}
+#main .holy-week.scene-8{background:linear-gradient(125deg,#ffe1ae,#fffcf2);color:#361c19;--gold:#743713;--line:1px solid #74371355}
+#main .holy-week.scene-8 .way-next{background:#743713;color:#fff}
+.holy-week.scene-8 audio{color-scheme:light}
+@media(max-width:800px){.week-cover{max-width:320px;margin:0 auto 24px}}

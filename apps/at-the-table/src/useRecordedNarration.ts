@@ -31,6 +31,6 @@ export function useRecordedNarration(id:string,script:{text:string}[]){
  }
  function seek(seconds:number){const bounded=Math.max(0,Math.min(seconds,total));let index=0;for(let i=0;i<offsets.length;i++){if(offsets[i]<=bounded)index=i;}const offset=bounded-offsets[index];cursor.current={index,offset};setPosition(index);setTime(bounded);if(playingRef.current)start(index,offset);else{release();activeIndex.current=-1}}
  function changeSpeed(value:number){speedRef.current=value;setSpeed(value);if(active.current)active.current.playbackRate=value}
- return {available,playing,position,time,total,speed,message,play,pause,seek,changeSpeed,playSection:(index:number)=>start(index)};
+ return {offsets,available,playing,position,time,total,speed,message,play,pause,seek,changeSpeed,playSection:(index:number)=>start(index)};
 }
 export function audioTime(seconds:number){return `${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`}

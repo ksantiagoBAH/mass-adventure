@@ -78,7 +78,7 @@ export function Acts({heading}:{heading:RefObject<HTMLHeadingElement|null>}){
      <blockquote>{step.example}</blockquote>
      {learning?<><p><strong>At Mass</strong> · {step.connection}</p>
       <div className="acts-links"><a href={'https://bible.usccb.org/bible/'+step.chapter} target="_blank" rel="noreferrer">{step.scripture} ↗</a>
-       <a href={'#mass/'+step.id}>{step.mass} →</a></div></>:<><p>{step.prompt}</p><h3>{step.start}</h3></>}
+       <a href={'#walk/'+step.id}>{step.mass} →</a></div></>:<><p>{step.prompt}</p><h3>{step.start}</h3></>}
     </>}
     </div>
     <div className="acts-controls">
@@ -92,7 +92,7 @@ export function Acts({heading}:{heading:RefObject<HTMLHeadingElement|null>}){
   <section className="acts-more">
    <h2>Making time for prayer</h2>
    <details><summary>How do I start a daily habit?</summary><p>Choose one familiar moment, like sitting down with your morning coffee. Put your phone aside. Begin with the Sign of the Cross, say one sentence for each letter and leave a little silence before you finish. Try the same time tomorrow.</p></details>
-   <details><summary>What if I get distracted or have no words?</summary><p>Gently return to the last word you remember. If a worry keeps coming back, bring it to God as a request. You can also sit quietly or borrow the words of the <a href="#mass/our-father">Our Father</a>.</p></details>
+   <details><summary>What if I get distracted or have no words?</summary><p>Gently return to the last word you remember. If a worry keeps coming back, bring it to God as a request. You can also sit quietly or borrow the words of the <a href="#walk/our-father">Our Father</a>.</p></details>
    <details><summary>Do I have to follow the letters in order?</summary><p>No. ACTS is a memory aid. If someone you love needs help, begin there. You can spend your whole prayer giving thanks or simply listening. For a more structured prayer, try the <a href="#prayer/rosary">Rosary</a> or the <a href="#prayer/chaplet">Divine Mercy Chaplet</a>.</p></details>
    <a href="https://stannbb.org/our-faith/prayer/types-of-prayer/" target="_blank" rel="noreferrer">Further reading · Parish of St. Ann ↗</a>
   </section>

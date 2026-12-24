@@ -25,7 +25,7 @@ export const items=[
   rite:'During the Eucharistic Prayer, through the words of Christ and the action of the Holy Spirit, the bread and wine become his Body and Blood. Their appearances remain those of bread and wine.',
   ask:'Can I attend Mass before my first Communion?',
   answer:'Yes. You can listen, respond, sing and pray with the parish. If you are preparing to receive Communion for the first time, remain in your place in prayer during Communion and ask your OCIA team about preparation.',
-  reading:'1 Corinthians 11:23–26',path:'1corinthians/11',link:'#mass/consecration',more:'The consecration',ccc:'271–294'
+  reading:'1 Corinthians 11:23–26',path:'1corinthians/11',link:'#walk/consecration',more:'The consecration',ccc:'271–294'
  },
  {
   id:'reconciliation',title:'Reconciliation',group:1,alias:'confession penance absolution',alt:'A violet stole rests on a wooden kneeler by the confessional screen.',
@@ -43,7 +43,7 @@ export const items=[
   rite:'A priest or bishop lays hands on the sick person and prays. In the Latin rite he normally anoints the forehead and hands with the Oil of the Sick.',
   ask:'Do we wait until someone is dying?',
   answer:'No. Contact the parish when serious illness or frailty from age puts someone in danger. The sacrament can be received again if an illness worsens or another serious illness arises.',
-  reading:'James 5:14–15',path:'james/5',link:'#mass/intercessions',more:'The Universal Prayer',ccc:'313–320'
+  reading:'James 5:14–15',path:'james/5',link:'#walk/intercessions',more:'The Universal Prayer',ccc:'313–320'
  },
  {
   id:'orders',title:'Holy Orders',group:2,alias:'ordination priest deacon bishop',alt:'A bishop’s mitre and pastoral staff with a green stole.',
@@ -52,7 +52,7 @@ export const items=[
   rite:'At ordination a bishop lays his hands on the candidate’s head and prays the prayer of ordination. The mitre and staff pictured here belong to a bishop.',
   ask:'How do their roles differ?',
   answer:'A bishop shepherds a local Church. Priests work with him, celebrating Mass and offering sacramental forgiveness. Deacons proclaim the Gospel and serve in worship and charity, especially among those in need.',
-  reading:'2 Timothy 1:6–7',path:'2timothy/1',link:'#mass/gospel',more:'The Gospel at Mass',ccc:'321–336'
+  reading:'2 Timothy 1:6–7',path:'2timothy/1',link:'#walk/gospel',more:'The Gospel at Mass',ccc:'321–336'
  },
  {
   id:'matrimony',title:'Matrimony',group:2,alias:'marriage wedding spouses',alt:'Two gold wedding bands on ivory lace beside white flowers.',
