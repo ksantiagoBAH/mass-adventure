@@ -6,3 +6,40 @@
 #main .closing button:hover{text-decoration:underline}
 #main .closing button:focus-visible{outline:3px solid white;outline-offset:2px}
 @media(max-width:800px){.closing .way-art{margin-bottom:24px}}
+#main .way.confession{min-height:80vh;background:#27232c;color:#f6eee2;--gold:#efcf9a}
+.confession .way-top,.confession section{max-width:600px;margin:auto}
+.confession .way-top{padding:12px 0;font-size:15px;gap:4px}
+#main .confession button:not(.advance){border:0;padding:10px 0;min-height:44px;font-weight:500}
+.confession section{padding-top:clamp(24px,5vh,56px)}
+.confession progress{display:block;width:100%;height:3px;margin:12px 0 28px;accent-color:var(--gold)}
+#main .confession h1{font-size:clamp(34px,4vw,48px);line-height:1.1}
+#main .confession p{line-height:1.7;margin-bottom:20px}
+#main .confession .words{font:400 clamp(21px,2vw,25px)/1.5 var(--display)}
+.confession details+details{border-top:none}
+.confession details:has(+p){margin-bottom:20px}
+.confession .way-actions{padding:10px 0 24px}
+#main .confession .advance{padding-inline:32px;margin-left:auto}
+body:has(.confession-panel[open]){overflow:hidden}
+#main .confession-panel{position:fixed;inset:0;margin:0;border:0;width:100%;height:100%;max-width:none;max-height:none;padding:env(safe-area-inset-top) 5% 48px;box-sizing:border-box;background:#211e25;color:inherit;font:inherit;overflow:auto}
+.confession-panel::backdrop{background:#211e25}
+.confession .way-top{padding-block:6px}
+.confession .read-size{display:flex}
+#main .confession .read-size button{width:44px;font-size:18px}
+#main .confession button:disabled{opacity:.45;cursor:default}
+#main .confession .quick-prayer{float:right;padding:0;min-height:32px;margin-top:-4px;text-decoration:underline;text-underline-offset:5px}
+#main .confession p{font-size:1em;line-height:1.55}
+#main .confession .words,.confession .spoken,#main .confession .examine p{font:400 1.23em/1.45 var(--display)}
+.confession .spoken,.confession .examine{margin:18px 0;padding:18px 22px;border-left:2px solid var(--gold);background:#ffda980a}
+.confession .spoken small,.confession .examine small{display:block;margin:0 0 10px}
+.confession .examine div{display:flex;justify-content:space-between;flex-wrap:wrap}
+#main .confession .examine p{margin-bottom:6px}
+.confession .peace-window{width:100%;height:clamp(140px,25vh,240px);object-fit:cover;border-radius:100% 100% 8px 8px/55% 55% 8px 8px;margin-bottom:20px}
+@media(max-width:450px){
+ #main .confession .way-top :is(button,a){font-size:14px}
+ .confession .way-top{justify-content:space-between}
+ .confession .examine{padding:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .confession-page{animation:confession-in .28s ease-out}
+ @keyframes confession-in{from{opacity:.45;transform:translateY(4px)}}
+}

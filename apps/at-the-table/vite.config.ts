@@ -14,7 +14,7 @@ function mountRosary(server: ViteDevServer | PreviewServer) {
   }));
 }
 
-export default defineConfig({ base: "./", plugins: [react(), {
+export default defineConfig({ base: "./", server:{fs:{allow:[".","../rosary/src/data/prayers.ts"]}}, plugins: [react(), {
   name: 'rosary-companion',
   configureServer: mountRosary,
   configurePreviewServer: mountRosary,

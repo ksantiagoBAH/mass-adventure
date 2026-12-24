@@ -56,6 +56,7 @@ export function Sacraments({heading}:{heading:RefObject<HTMLHeadingElement|null>
      <h3>{item.line}</h3>
      <p>{item.gift}</p><p>{item.rite}</p>
     </div>
+    {item.id==='reconciliation'&&<p><a href="#session/practice/confession">Confession guide &amp; Act of Contrition →</a></p>}
     <details key={item.id}><summary>{item.ask}</summary><p>{item.answer}</p></details>
     <div className="sc-links"><a href={'https://bible.usccb.org/bible/'+item.path} target="_blank" rel="noreferrer">{item.reading} ↗</a><a href={item.link}>{item.more} →</a></div>
     <div className="sc-nav">

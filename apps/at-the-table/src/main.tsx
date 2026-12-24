@@ -15,3 +15,4 @@ import './prayer/Devotional.css';
 import './prayer/acts.css';
 
 import './course/course.css';
+import './companion.css';

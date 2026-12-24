@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState,type RefObject,type ReactNode} from 'react';
+import {useStored} from '../preferences';
 import {Reading} from './Reading';
 
 type Props={
@@ -15,8 +16,8 @@ type Props={
 };
 export function NarratedScene({n,heading,scenes,link,folder,alt,artwork,candle=false,extra,lastLabel}:Props){
  const [part,title,first,second,cue]=scenes[n-1];
- const [lit,light]=useState(!candle);
- const [last,showLast]=useState(false);
+ const [last,showLast]=useStored(folder+'-'+n,false,v=>typeof v==='boolean');
+ const [lit,light]=useState(!candle||last);
  const player=useRef<HTMLAudioElement>(null);
  const media=import.meta.env.BASE_URL+folder+'/'+n;
  useEffect(()=>{

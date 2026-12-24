@@ -1,3 +1,5 @@
+import {useStep} from '../preferences';
+import {ConfessionGuide} from './ConfessionGuide';
 import {useEffect,useState,type RefObject} from 'react';
 import {sessions} from './schedule';
 import './stations.css';
@@ -13,23 +15,19 @@ type Step={
 const practice:Step[]=[
  {
   art:'sacraments/3',title:'Where do I begin?',
-  story:'At the font, Baptism washes away sin. In Reconciliation, Christ offers forgiveness for sins committed after Baptism. That’s why two people at the same rehearsal may have different next steps.',
-  prompt:'Choose a path to explore. You can try all three.',
+  story:'Baptism washes away sin. In Reconciliation, Christ forgives sins committed after Baptism.',
+  prompt:'Which path fits you?',
   choices:[
    ['Preparing for Baptism','You do not go to Confession before Baptism. Ask your godparent to walk with you to the font and show you where to stand.'],
    ['Already baptized','A valid Baptism is celebrated only once. Ask the priest when to celebrate Reconciliation and what your reception or Confirmation will look like. Your celebration may be on a different day.'],
    ['Unsure about Baptism','Tell the parish team what you know. They can help you contact the church where you may have been baptized and look for a record.']
   ]
  },{
-  art:'windows/mercy',title:'A first Confession',
-  story:'Imagine a baptized friend preparing for Confession. They have prayed about their choices and want to make things right. Now they’re worried they’ll forget the words.',
-  prompt:'What could your friend say to the priest?',
-  choices:[
-   ['“It’s my first time. Can you help me?”','Yes. The priest can guide your friend. They confess their sins honestly, receive a penance and express sorrow with the intention to change. The priest gives absolution. Afterwards, they carry out the penance.'],
-   ['“Should I come back when I know every prayer?”','There’s no need to wait just to memorize a prayer. The priest can help with the Act of Contrition. Try asking him for guidance.']
-  ]
+  art:'windows/mercy',title:'Confession guide',
+  story:'If you’re preparing for Baptism, you won’t need Confession beforehand. If you’re already baptized and in OCIA, check with your priest about when to go. You can bring this guide with you.',
+  prompt:'',choices:[]
  },{
-  art:'vigil/4',title:'Walk through the church',
+  art:'vigil/4',title:'Vigil rehearsal',
   story:'Picture arriving at the church together. The lights are low and the aisle looks different from your usual seat. Choose one question to practice aloud with your sponsor or godparent.',
   prompt:'What would you like to rehearse?',
   choices:[
@@ -72,13 +70,21 @@ const mystagogy:Step[]=[
 
 type Props={session:typeof sessions[number];heading:RefObject<HTMLHeadingElement|null>;complete:boolean;toggle:()=>void};
 export function ClosingLesson({session,heading,complete,toggle}:Props){
- const [index,move]=useState(0);
+ const rehearsal=session?.href==='session/practice';
+ const [reflection,turn]=useStep('mystagogy',mystagogy.length);
+ const routes=['#session/practice','#session/practice/confession','#session/practice/rehearsal'];
+ const index=rehearsal?Math.max(0,routes.indexOf(location.hash)):reflection;
+ function move(to:number){
+  if(rehearsal)location.hash=routes[to];
+  else turn(to);
+ }
+ const guide=rehearsal&&index===1;
  const [answers,setAnswers]=useState<number[]>([]);
  useEffect(()=>{
   window.scrollTo(0,0);
   heading.current?.focus({preventScroll:true});
  },[index,heading]);
- const rehearsal=session?.href==='session/practice';
+ if(guide)return <ConfessionGuide heading={heading}/>;
  if(!rehearsal&&session?.href!=='session/mystagogy')return <p className="page"><a href="#lessons">Return to lessons</a></p>;
  const steps=rehearsal?practice:mystagogy;
  const step=steps[index];
@@ -91,9 +97,10 @@ export function ClosingLesson({session,heading,complete,toggle}:Props){
   <div className="way-layout">
    <aside><div className="way-art"><img src={import.meta.env.BASE_URL+step.art+'.webp'} alt=""/></div></aside>
    <section>
-    <small>OCIA · Lesson {rehearsal?15:16} · Step {index+1} of {steps.length}</small>
-    <h1 ref={heading} tabIndex={-1}>{session.title}<span className="closing-step"> {step.title}</span></h1>
+    <small>OCIA · Lesson {rehearsal?15:16}{!rehearsal&&' · Step '+(index+1)+' of '+steps.length}</small>
+    <h1 ref={heading} tabIndex={-1}>{rehearsal?(index===0?'Reconciliation':step.title):<>{session.title}<span className="closing-step"> {step.title}</span></>}</h1>
     <p>{step.story}</p>
+    {rehearsal&&index===0&&selected===undefined&&<p><a href={routes[1]}>Confession guide &amp; Act of Contrition →</a></p>}
     <fieldset><legend>{step.prompt}</legend>
      {step.choices.map(([label],i)=><button key={label} aria-pressed={selected===i} onClick={()=>{
       const next=[...answers];next[index]=i;setAnswers(next);
@@ -108,8 +115,9 @@ export function ClosingLesson({session,heading,complete,toggle}:Props){
      <button aria-pressed={complete} onClick={toggle}>{complete?'✓ Lesson complete':'Mark lesson complete'}</button>
     </>}
     <div className="way-actions">
-     {index>0&&<button onClick={()=>move(index-1)}>← Back</button>}
+     {!rehearsal&&index>0&&<button onClick={()=>move(index-1)}>← Back</button>}
      {selected!==undefined&&(last?<a className="way-next" href={rehearsal?'#session/mystagogy':'#home'}>{rehearsal?'Mystagogy':'Return home'} →</a>:<button className="advance" onClick={()=>move(index+1)}>{steps[index+1].title} →</button>)}
+     {rehearsal&&<a href={index===0?routes[2]:routes[0]}>{index===0?'Vigil rehearsal →':'← Reconciliation'}</a>}
     </div>
    </section>
   </div>

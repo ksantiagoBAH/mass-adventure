@@ -1,4 +1,5 @@
-import {useState,type RefObject} from 'react';
+import {useStep,useStored} from '../preferences';
+import {type RefObject} from 'react';
 
 const steps=[
  {
@@ -48,8 +49,8 @@ export function ActsLink(){
  return <a className="acts-link" href="#acts" lang="en"><img src={art(3)} alt="" loading="lazy"/><span>Prayer life <strong>How to pray with ACTS</strong></span><b aria-hidden="true">→</b></a>;
 }
 export function Acts({heading}:{heading:RefObject<HTMLHeadingElement|null>}){
- const [index,setIndex]=useState(0);
- const [mode,setMode]=useState<'learn'|'pray'|'close'>('learn');
+ const [index,setIndex]=useStep('acts',steps.length);
+ const [mode,setMode]=useStored<'learn'|'pray'|'close'>('acts-mode','learn',v=>v==='learn'||v==='pray'||v==='close');
  const step=steps[index];
  const learning=mode==='learn';
  function change(next:typeof mode){

@@ -30,24 +30,27 @@ for(const mobile of [false,true]){
   await p.getByRole('button',{name:'Almsgiving',exact:true}).click();
   assert.match(await p.locator('.ln-deeper [role=status]').innerText(),/Yes/);
   await p.locator('.ln-finish').click();
-  await p.locator('.lent a[href="#home"]').click();
+  await p.locator('.lent a[href="#lessons"]').click();
   assert.equal(await p.locator('.course-mark').nth(10).getAttribute('aria-pressed'),'true');
+  await p.locator('header .brand').click();
   await p.locator('.saved-ribbon').click();
   await p.locator('.lent a[href="#year/lent"]').click();
   assert.equal(await p.locator('.ly-details h2').innerText(),'Lent');
   await p.locator('.ly-details a[href="#session/lent"]').click();
   await p.locator('.ln-bar a[href="#session/stations"]').click();
-  assert.equal(await p.locator('.course-guide h1').innerText(),'Stations of the Cross');
+  assert.equal(await p.locator('.way h1').innerText(),'Stations of the Cross');
   await p.locator('.find-trigger').click();
   await p.locator('.finder input').fill('ash wednesday');
   await p.locator('.finder input').press('Enter');
   await p.locator('.ln-path').waitFor();
+  await buttons.nth(0).click();
   await p.locator('.ln-nav button').click();
   await p.locator('.ln-reading h2').filter({hasText:'forty'}).waitFor();
   await p.goto(base+'#year');
   for(const [date,season] of [['2027-02-10','Lent'],['2027-03-28','Easter'],['2028-02-10','Ordinary Time I'],['2028-03-01','Lent'],['2028-04-15','Sacred Triduum'],['2028-04-16','Easter'],['2029-12-02','Advent'],['2030-01-01','Christmas']]){
    await p.clock.setFixedTime(new Date(date+'T12:00:00'));
    await p.reload();
+   await p.waitForFunction(expected=>new Date().toDateString()===new Date(expected+'T12:00:00').toDateString(),date);
    assert.equal(await p.locator('.ly-details h2').innerText(),season,date);
   }
   assert.deepEqual(errors,[]);

@@ -1,5 +1,6 @@
+import {useStep} from '../preferences';
 import {Reading} from './Reading';
-import {useEffect,useState,useRef,useSyncExternalStore,type RefObject} from 'react';
+import {useEffect,useRef,useSyncExternalStore,type RefObject} from 'react';
 import {stations,prayers} from './stationReadings';
 import './stations.css';
 
@@ -26,7 +27,7 @@ export function Stations({heading,complete,toggle}:{heading:RefObject<HTMLHeadin
  },[n,heading]);
  if(station)return <StationReader key={n} n={n} heading={heading}/>;
  return <article className="way" lang="en">
-  <div className="way-top"><a href="#home">← OCIA journey</a><a href={root}>Stations of the Cross</a></div>
+  <div className="way-top"><a href="#lessons">← OCIA journey</a><a href={root}>Stations of the Cross</a></div>
   <div className="way-layout">
    <aside>
     <div className="way-art"><img alt="" src={import.meta.env.BASE_URL+'course/5.webp'}/><span aria-hidden="true">✝</span></div>
@@ -64,7 +65,7 @@ function StationReader({n,heading}:{n:number;heading:RefObject<HTMLHeadingElemen
  const [title,verse,url,reflection,prayer]=stations[n-1];
  const media=import.meta.env.BASE_URL+'stations/'+n;
  const player=useRef<HTMLAudioElement>(null);
- const [part,setPart]=useState(0);
+ const [part,setPart]=useStep('station-'+n,3+prayers.length);
  const labels=['Response','Meditation','Let us pray',...prayers.map(([name])=>name)];
  const [meditation,petition]=cues[n-1];
  const follow=(audio:HTMLAudioElement)=>{

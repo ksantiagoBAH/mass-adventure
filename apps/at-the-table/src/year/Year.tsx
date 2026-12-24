@@ -1,4 +1,5 @@
 import {useState,useRef,useEffect,type RefObject,type PointerEvent} from 'react';
+import {useStored} from '../preferences';
 import {calendar,label,picture} from './calendar';
 const step=360/7;
 const wrap=(n:number)=>((n%7)+7)%7;
@@ -11,12 +12,17 @@ export function Year({heading}:{heading:RefObject<HTMLHeadingElement|null>}){
  const {seasons,current,today}=calendar(new Date());
  const from=location.hash==='#year/advent'?0:location.hash==='#year/lent'?3:current;
  const todayFeast=seasons[current].feasts.findIndex(([date])=>+date===+today);
- const [position,setPosition]=useState(from);
+ const stamp=today.getTime()+current;
+ const [place,save]=useStored('wheel',[from,from===current?todayFeast:-1,stamp],
+  v=>Array.isArray(v)&&v.length===3&&v[2]===stamp&&v.every(Number.isInteger)&&!!seasons[v[0]]&&v[1]>=-1&&v[1]<seasons[v[0]].feasts.length);
+ const resume=location.hash==='#year';
+ const [position,setPosition]=useState(resume?place[0]:from);
  const [offset,move]=useState(0);
- const [selected,select]=useState(from===current?todayFeast:-1);
+ const [selected,select]=useState(resume?place[1]:from===current?todayFeast:-1);
  const drag=useRef<{angle:number;total:number;hit:number}|null>(null);
  const active=wrap(position);
  const {name,range,feasts}=seasons[active];
+ useEffect(()=>{save([active,selected,stamp])},[active,selected,stamp,save]);
  const image=feasts[selected]?.[3]??active;
  const list=useRef<HTMLDivElement>(null);
  useEffect(()=>{

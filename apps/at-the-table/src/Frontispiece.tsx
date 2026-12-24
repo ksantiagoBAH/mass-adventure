@@ -65,11 +65,6 @@ export function Frontispiece({heading,feature,last}:{heading:RefObject<HTMLHeadi
  const {locale,t}=useLanguage();
  const s=sessions[feature.index];
  const recent=sessions[sessionFor(last)];
- function browse(){
-   const section=document.getElementById('paths');
-   section?.focus({preventScroll:true});
-   section?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
- }
  return <section className="folio-cover course-cover">
    <div className="panoramic-print" aria-hidden="true">
     <img className="day-print" src={day} alt="" fetchPriority="high"/>
@@ -81,7 +76,7 @@ export function Frontispiece({heading,feature,last}:{heading:RefObject<HTMLHeadi
     <p>{locale==='en'?s.intro:copy[locale][0]}</p>
     <div className="course-actions">
      <a href={'#'+s.href}>{t('Open lesson')} <span>→</span></a>
-     <button onClick={browse}>{t('Your OCIA journey')} ↓</button>
+     <button onClick={()=>{location.hash='lessons'}}>{t('Your OCIA journey')} →</button>
     </div>
    </div>
    <div className="print-edge">

@@ -155,3 +155,22 @@ Select **Spatial** next to the bells on the At the Table home page. The 3D scene
 For a headset test, open a trusted HTTPS deployment in Safari on Apple Vision Pro. A Mac’s loopback address only reaches the Mac. The Spatial button requests a WebXR `immersive-vr` session directly on activation. The viewer stays seated in the sanctuary and can look and pinch the ambo, altar, their labels, or Exit. The interaction uses the target ray provided during selection and requests no continuous hand tracking. If permission is declined, the browser keeps the ordinary 3D view. Browsers without WebGL 2 get a static triptych and the lesson controls.
 
 Run `TEST_URL=http://127.0.0.1:5174/ npm run test:spatial` against the Vite development server. With no override, the test targets the combined preview at port 4197. Check comfort, text size, gaze targets, and audio on a physical headset before treating the experience as device-tested.
+
+## The 16-lesson journey
+
+Home features the next lesson, a resume link when available, and a seasonal reflection. Lessons contains the course gallery, list view and four expandable stages. The counts track study activity on this browser. Parish teams determine sacramental preparation and timing.
+
+Reading preferences, favorites and the six most recently opened library prayers use local storage. Clear recent prayers in the library’s Recent view. Lesson routes and selected steps can resume after reload. Confession questions, responses and private reflections are never written to storage. The app can remember the guide route.
+
+## Offline preview
+
+Keep the sibling Rosary source available for the shared prayer texts. Build Rosary for the embedded player. Run the following from this folder.
+
+```sh
+npm run build
+npm run preview -- --port 5194
+```
+
+The postbuild script generates a versioned service worker from local files. Use HTTPS or localhost. The first visit downloads about 27 MB of artwork, fonts and app files. Wait for the ready message under Install & offline access before disconnecting. Narration, video, the spatial tour, outside links and the embedded player require a connection. Browser storage limits and eviction can affect availability.
+
+With the preview running, use `npm run test:companion`. The test opens the course directly, checks the 16 lessons, reading controls, prayer favorites, progress and offline reloads. Set TEST_URL to override the default address.

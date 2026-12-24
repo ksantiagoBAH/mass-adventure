@@ -1,17 +1,17 @@
+import {Offline} from './Offline';
+import {Season,Celebration} from './course/Formation';
+import {ReaderTools} from './ReaderTools';
 import {MassChapter,MassMap,MassWalk} from './MassWalk';
 import {HolyWeek} from './course/HolyWeek';
 import {Vigil} from './course/Vigil';
 import {Stations} from './course/Stations';
 import Prayer from './prayer/Prayer';
-import PrayerHub from './prayer/PrayerHub';
-import type {Devotion} from './prayer/Prayer';
 import BibleLesson from './bible/BibleLesson';
 import {Acts} from './prayer/Acts';
 import {Sacraments} from './sacraments/Sacraments';
 import {Advent} from './year/Advent';
 import {Year} from './year/Year';
 import {Gallery} from './gallery/Gallery';
-import LessonHub from './bible/LessonHub';
 import {useEffect,useRef,useState} from 'react';
 import {units as englishUnits} from './content';
 import {useLanguage} from './Language';
@@ -42,7 +42,10 @@ export default function App(){
  const all=units.flatMap(u=>u.lessons);
 
  const progress=useProgress();
- const session=sessions[sessionFor(location.hash)];
+ const sessionIndex=sessionFor(location.hash);
+ const session=sessions[sessionIndex];
+ const nextSession=sessions[sessionIndex+1];
+ const finished=progress.done.length===sessions.length;
  const feature=nextFeature(progress.done);
  const [{page,unitIndex,lessonIndex,quiz},setRoute]=useState(()=>readRoute());
  const [saved,setSaved]=useState(readSaved);const [storageWarning,setStorageWarning]=useState(false);
@@ -78,7 +81,6 @@ export default function App(){
    document.startViewTransition(()=>flushSync(toggleTheme));
  }
  function go(next:Page){location.hash=next;setNotice('')}
- function openPrayer(devotion:Devotion){location.hash=`prayer/${devotion}`;setNotice('')}
  function openLesson(u:number,i=0){location.hash=`walk/${units[u].lessons[i].id}`;setNotice('')}
  function toggleDone(){setSaved(s=>({...s,done:s.done.includes(lesson.id)?s.done.filter(id=>id!==lesson.id):[...s.done,lesson.id]}))}
 
@@ -88,23 +90,24 @@ export default function App(){
  return <><a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus()}}>{t("Skip to content")}</a><header><button className="brand" onClick={()=>go('home')} aria-label={t("At the Table home")}><BrandMark/><span>At the Table</span></button><nav aria-label={t("Main navigation")}>{(['home','lessons','prayer','map','journey'] as Page[]).map(p=><button key={p} aria-label={p==='journey'?t('OCIA & help'):undefined} aria-current={page===p||(page==='acts'&&p==='prayer')||((page==='walk'||page==='notes'||page==='mass'||page==='chapter')&&p==='map')||(['holyWeek','vigil','stations','lent','session','bible','sacraments','advent','year','jesus','saints'].includes(page)&&p==='lessons')?'page':undefined} onClick={()=>go(p)}>{({chapter:t('Mass map'),notes:t('Study notes'),walk:t('Mass map'),holyWeek:'Holy Week',vigil:'Preparing for the Easter Vigil',stations:'Stations of the Cross',lent:'What Is Lent?',session:'OCIA guide',sacraments:'The Seven Sacraments',acts:'How to pray with ACTS',advent:'What is Advent?',year:'The Liturgical Year',jesus:'Who is Jesus?',saints:'The Saints',home:t('Home'),prayer:t('Pray'),lessons:t('Lessons'),bible:t('Books of the Bible'),map:t('Mass map'),mass:t('Explore the Mass'),journey:t('OCIA & help'),resources:t('Resources'),visit:t('Your first Mass'),prayers:t('Prayer quick reference')})[p]}</button>)}</nav>
  <Finder openLesson={openLesson}/>
  <label className="language-picker"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><span className="sr-only">Language / Idioma</span><select aria-label="Language / Idioma" value={locale} onChange={e=>{setLocale(e.target.value as 'en'|'es'|'pl'|'tl')}}><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="pl" lang="pl">Polski</option><option value="tl" lang="tl">Tagalog</option></select></label><button className="global-theme-toggle" aria-label={theme==='light'?t('Use night prayer mode'):t('Use light reading mode')} onClick={changeLight}><Icon name={theme==='light'?'moon':'sun'}/><span>{theme==='light'?t('Night mode'):t('Light mode')}</span></button><span className="header-label">{t("FAITH SEEKING UNDERSTANDING")}</span></header>
- <main id="main" tabIndex={-1}>{storageWarning&&<p className="warning">{t("Browser storage is unavailable. Your lesson progress will last for this visit only.")}</p>}
+ <main id="main" tabIndex={-1}><ReaderTools/>{storageWarning&&<p className="warning">{t("Browser storage is unavailable. Your lesson progress will last for this visit only.")}</p>}
  {page==='holyWeek'&&<HolyWeek heading={heading} complete={progress.done.includes('session/holy-week')} toggle={()=>progress.toggle('session/holy-week')}/>}
  {page==='vigil'&&<Vigil heading={heading} complete={progress.done.includes('session/vigil')} toggle={()=>progress.toggle('session/vigil')}/>}
  {page==='stations'&&<Stations heading={heading} complete={progress.done.includes('session/stations')} toggle={()=>progress.toggle('session/stations')}/>}
  {page==='lent'&&<Lent heading={heading} complete={progress.done.includes('session/lent')} toggle={()=>progress.toggle('session/lent')}/>}
  {page==='session'&&<ClosingLesson key={session?.href} session={session} heading={heading} complete={progress.done.includes(session?.href)} toggle={()=>progress.toggle(session.href)}/>}
- {page==='home'&&<><Frontispiece heading={heading} feature={feature} last={progress.last?.replace(/^(mass|notes)\//,'walk/')||(saved.lastLesson?'walk/'+resume.id:'')}/>
- <Course feature={feature} progress={progress} massCount={saved.done.length} total={all.length}/>
- <PrayerHub onOpen={openPrayer}/>
- <section className="home-shortcuts" aria-label={t('Quick guides')}><button onClick={()=>go('journey')}><WindowArt id="peace" sizes="74px" decorative lazy/><span>{t('About OCIA')}</span><small>{t('Learn about becoming Catholic')}</small><Icon name="arrow"/></button><button onClick={()=>go('prayers')}><WindowArt id="our-father" sizes="74px" decorative lazy/><span>{t('Prayer quick reference')}</span><small>{t('Find familiar prayers and responses')}</small><Icon name="arrow"/></button></section>
+ {page==='home'&&<>{finished?<><h1 className="sr-only" tabIndex={-1} ref={heading}>All lessons complete</h1><Celebration/></>:<Frontispiece heading={heading} feature={feature} last={progress.last||(saved.lastLesson?'walk/'+resume.id:'')}/>}
+ <a className="journey-link" href="#lessons"><strong>{t('Your OCIA journey')}</strong><progress value={progress.done.length} max={sessions.length} aria-label={t('Lesson progress')}/><span>{progress.done.length} / 16 {t('complete')} →</span></a>
+ <Season/>
+
+ <section className="home-shortcuts"  aria-label={t('Quick guides')}><button onClick={()=>go('journey')}><WindowArt id="peace" sizes="74px" decorative lazy/><span>{t('About OCIA')}</span><small>{t('Learn about becoming Catholic')}</small><Icon name="arrow"/></button><button onClick={()=>go('prayer')}><WindowArt id="our-father" sizes="74px" decorative lazy/><span>{t('Guided prayer')}</span><small>{t('Find familiar prayers and responses')}</small><Icon name="arrow"/></button></section>
  </>}
  {(page==='jesus'||page==='saints')&&<Gallery page={page} heading={heading}/>}
  {page==='acts'&&<Acts heading={heading}/>}
  {page==='sacraments'&&<Sacraments heading={heading}/>}
  {page==='advent'&&<Advent heading={heading}/>}
  {page==='year'&&<Year heading={heading}/>}
- {page==='lessons'&&<LessonHub onNavigate={go} headingRef={heading}/>}
+ {page==='lessons'&&<Course heading={heading} feature={feature} progress={progress} massCount={saved.done.length} total={all.length}/>}
  {page==='prayer'&&<Prayer headingRef={heading}/>}
  {page==='bible'&&<BibleLesson headingRef={heading}/>}
  {page==='chapter'&&<MassChapter key={unit.id} heading={heading} index={unitIndex}/>}
@@ -127,5 +130,12 @@ export default function App(){
      title={t("A foundation for your study")}
      intro={t("Use these primary sources and familiar terms alongside your parish formation. References support the themes of each lesson; Catechism paragraphs are not a substitute for liturgical rubrics.")}/>
    <h2>{t("Sources & further reading")}</h2><div className="source-list">{Object.values(sources).map((s,i)=><a key={s.url} href={s.url} target="_blank" rel="noreferrer"><span>0{i+1}</span><span>{s.title}<small>{new URL(s.url).hostname} {t("· opens in a new tab")}</small></span><span>↗</span></a>)}</div><h2 className="faq-title">{t("Words you will encounter")}</h2><dl className="glossary">{glossary.map(([term,definition])=><div key={term}><dt>{term}</dt><dd>{definition}</dd></div>)}</dl><div className="path-note"><h2>{t("Study in conversation with the Church")}</h2><p>{t("This companion uses original educational explanations and introduces a typical Roman Rite Sunday Mass. Seasons, celebrations, and local norms can change particular elements. Ask your priest or catechist about sacramental preparation and parish practice.")}</p><p>{t("Adult content has not yet received parish approval.")}</p><PrayerCopyright/><p className="prayer-guide-note">{locale==='tl'?'Tekstong Filipino: mula sa ibinigay na gabay na Ang Banal na Misa. Sinuri ang mga piling bahagi laban sa mga sanggunian ng CBCP.':locale==='pl'?'Polskie teksty modlitw odpowiadają polskiemu porządkowi Mszy; w USA obowiązują miejscowe normy liturgiczne.':locale==='es'?'Textos litúrgicos: Misal Romano, tercera edición para Estados Unidos.':'Spanish liturgical texts follow the U.S. Misal Romano, tercera edición.'} <a href={locale==='tl'?'https://cbcponline.net/wp-content/uploads/2021/10/Banal-na-Misa-at-Pagbubukas-ng-Sinodo-sa-Lokal-na-Simbahan.pdf':locale==='pl'?'https://ministranci.waw.pl/wp-content/uploads/docs/Mszal.pdf':'https://www.usccb.org/es/prayer-and-worship/the-mass/musica-para-el-misal-romano'} target="_blank" rel="noreferrer">{locale==='tl'?'Mga sanggunian sa Filipino · CBCP ↗':locale==='pl'?'Polski Mszał · Archidiecezja Warszawska ↗':locale==='es'?'Fuentes oficiales en español ↗':'Official Spanish sources ↗'}</a>{locale==='tl'&&<> · <a href="https://www.ourparishpriest.com/2026/03/holy-mass-in-filipino-tagalog/" target="_blank" rel="noreferrer">Karagdagang gabay · Our Parish Priest ↗</a></>}</p><p className="prayer-guide-note">{t("Prayer excerpts are provided for free, noncommercial study under")} <a href="https://www.icelweb.org/PubPolicy.PDF#page=26" target="_blank" rel="noreferrer">{t("ICEL’s website publication policy")}</a>{t(". This companion is not affiliated with, sponsored by, or endorsed by ICEL.")}</p></div></section>}
- <p className="notice" role="status">{notice}</p></main><SiteFooter onNavigate={go}/></>;
+ {finished&&(page==='lessons'||session)&&<Celebration/>}
+ {session&&page!=='home'&&<section className="lesson-end" aria-label="Lesson progress">
+  <a href="#lessons">← {t('All lessons')}</a>
+  <button aria-pressed={progress.done.includes(session.href)} onClick={()=>progress.toggle(session.href)}>{progress.done.includes(session.href)?'✓ '+t('complete'):t('Mark complete')} · {sessionIndex+1}/16</button>
+  <a href={'#'+(nextSession?.href||'home')}>{t(nextSession?.title||'Home')} →</a>
+ </section>}
+ <Offline home={page==='home'}/>
+ <p className="notice"  role="status">{notice}</p></main><SiteFooter onNavigate={go}/></>;
 }

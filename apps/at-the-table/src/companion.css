@@ -1,0 +1,82 @@
+.companion-bar,.lesson-end,.journey-link,.companion-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font:650 15px/1.45 var(--sans)}
+#main :is(.journey-link,.lesson-end,.companion-row,.companion-bar){color:var(--ink);padding:16px 0;border-block-end:1px solid currentColor}
+#main .journey-link{text-decoration:none}
+.journey-link progress{flex:1;max-width:420px;accent-color:var(--cinnabar)}
+#main :is(.lesson-end,.companion-bar,.companion-row) :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border-radius:24px;background:transparent;color:inherit;font:inherit;text-underline-offset:4px}
+#main :is(.lesson-end,.companion-bar,.companion-row) button{border:1px solid currentColor}
+#main :is(.lesson-end,.companion-bar,.companion-row) button[aria-pressed=true]{color:var(--paper);background:var(--ink)}
+#main .course-picture img{transition:transform .25s ease}
+@media(hover:hover){.course li a:hover img{transform:scale(1.035)}}
+#main :where(h1,h2,h3){text-wrap:balance;overflow-wrap:anywhere}
+#main :where(p,li){text-wrap:pretty}
+#root :is(a,button,summary,select,input):focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#main .course-mark{min-width:44px;min-height:44px}
+@media(max-width:640px){
+ #main .lesson-end{flex-direction:column;align-items:stretch}
+ .journey-link progress{order:3;flex-basis:100%;max-width:none}
+ #main .course-actions{flex-wrap:wrap;gap:8px 16px}
+ #main :where(.way-top,.way-actions,.sc-links) a{display:inline-flex;align-items:center;min-height:44px}
+}
+@media print{.lesson-end,.companion-bar,.companion-row{display:none!important}}
+#main .companion-bar{padding:5px 0;font-size:14px;gap:4px;border-color:color-mix(in srgb,currentColor 20%,transparent)}
+#main .companion-bar>div{display:flex;gap:6px}
+#main .companion-bar>div button{border:none}
+#main .companion-bar :is(button,a):hover{text-decoration:underline}
+#main .tools-panel{width:min(92vw,380px);background:var(--paper,#faf6ed);color:var(--ink);padding:26px;border:0;border-radius:18px}
+.tools-panel::backdrop{background:#0a1120aa}
+.tools-panel label{display:flex;gap:12px;align-items:center;min-height:54px}
+.tools-panel :is(select,input){font:inherit;accent-color:var(--cinnabar)}
+.tools-panel input{width:20px;height:20px}
+#main .shelf{max-width:760px;margin:24px auto;padding:0 4% 48px;color:var(--ink)}
+#main .shelf article p{font:400 clamp(22px,2vw,30px)/1.6 var(--display);white-space:pre-line}
+#main .shelf .companion-row{padding:8px 0;border-color:color-mix(in srgb,currentColor 20%,transparent)}
+#main .shelf .companion-row:not(:first-child) button{border:none}
+#main .shelf a{display:block;margin-top:24px;color:inherit}
+.reading-only #root>header,.reading-only #root>footer,.reading-only .lesson-end,.reading-only .companion-bar>a{display:none!important}
+.reading-only #main .companion-bar{justify-content:flex-end}
+html.still *,html.still *::before,html.still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.more-contrast #main{filter:contrast(1.2)}
+html.more-contrast #main a{text-decoration:underline!important}
+html[data-size="1"] #main :is(p:not(.eyebrow),blockquote,.reference-response){font-size:max(1.2em,20px)!important}
+html[data-size="2"] #main :is(p:not(.eyebrow),blockquote,.reference-response){font-size:max(1.35em,23px)!important}
+@media(max-width:640px){
+ #main .companion-bar{font-size:13px}
+ #main .companion-bar>a{max-width:45%;padding:0 5px}
+ #main .companion-bar>div button{padding-inline:7px}
+}
+#main .season-note{display:flex;align-items:center;gap:clamp(18px,4vw,56px);padding:clamp(24px,4vw,56px) 0;color:var(--ink)}
+.season-note img{width:clamp(100px,20vw,235px);aspect-ratio:1;object-fit:cover;border-radius:50% 50% 6px 6px}
+#main .season-note h2{font:540 clamp(30px,3vw,50px)/1.08 var(--display);margin:12px 0;color:inherit}
+#main .season-note p,.stage-note p{max-width:65ch;color:inherit;font:400 18px/1.6 var(--sans)}
+#main :is(.season-note,.stage-note) a{color:inherit;display:inline-block;padding:12px 16px 12px 0;text-underline-offset:5px;font:650 15px var(--sans)}
+.celebration{border-bottom:2px solid var(--gilt)}
+.milestones>div:first-child{display:grid;grid-template-columns:repeat(4,1fr);margin:32px 0 18px}
+#main .milestones button{position:relative;background:none;color:inherit;display:grid;justify-items:center;align-content:start;gap:8px;font:650 15px/1.3 var(--sans);padding:0 8px}
+.milestones button:before{content:'';position:absolute;top:19px;width:100%;border-top:1px solid var(--gilt)}
+.milestones button:first-child:before{left:50%;width:50%}
+.milestones button:last-child:before{right:50%;width:50%}
+.milestones button span{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--paper);border:1px solid var(--gilt)}
+.milestones button[aria-expanded=true] span{background:var(--ink);color:var(--paper)}
+.stage-note{padding:0 5%;border-inline-start:2px solid var(--gilt)}
+@media(max-width:640px){
+ .milestones>div:first-child{grid-template-columns:1fr;gap:6px}
+ #main .milestones button{grid-template-columns:44px 1fr auto;align-items:center;justify-items:start;text-align:left;min-height:44px}
+ .milestones button:before{display:none}
+ #main .season-note{align-items:start}
+ .season-note img{width:23%}
+}
+#main .offline{color:var(--ink);padding:20px 0;max-width:65ch}
+.offline summary{cursor:pointer;padding:14px 0;font-weight:700}
+#main .offline :is(p,a){color:inherit;line-height:1.6}
+.offline button{background:var(--ink);color:var(--paper);border-radius:24px;padding:14px}
+#main :is(.journey-link,.season-note,.offline,.companion-bar,.lesson-end){padding-inline:clamp(16px,5vw,80px)}
+#main .journey-link progress{appearance:none;height:6px;border:0;border-radius:6px;background:#ac926444}
+.journey-link progress::-webkit-progress-bar{background:transparent}
+.journey-link progress::-webkit-progress-value{background:var(--cinnabar);border-radius:6px}
+@media(max-width:500px){
+ #main .companion-bar{padding-inline:12px}
+ #main .journey-link{font-size:14px}
+ #main .companion-bar>a{max-width:43%}
+}
+html[data-size="1"] .way-reading>div:first-child{font-size:clamp(24px,2.2vw,34px)}
+html[data-size="2"] .way-reading>div:first-child{font-size:clamp(27px,2.5vw,38px)}

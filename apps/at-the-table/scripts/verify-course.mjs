@@ -13,9 +13,11 @@ for(const mobile of [false,true]){
   await p.goto(base+'#home');
   const paths=['journey','jesus','bible','prayer/rosary','saints','year','advent','acts','map','sacraments','session/lent','session/stations','session/vigil','session/holy-week','session/practice','session/mystagogy'];
   const cards=p.locator('.course li a');
+  await p.goto(base+'#lessons');
   await cards.first().waitFor();
   assert.deepEqual(await cards.evaluateAll(a=>a.map(el=>el.hash.slice(1))),paths);
   await p.evaluate(()=>document.fonts.ready);
+  await p.goto(base+'#home');
   const hero=p.locator('.course-actions a');
   assert.equal(await hero.getAttribute('href'),'#journey');
   const shot=async name=>{if(process.env.SHOTS)await p.screenshot({path:'/private/tmp/home'+name+mobile+'.jpg'})};
@@ -36,11 +38,13 @@ for(const mobile of [false,true]){
   await p.reload();
   await p.locator('.saved-ribbon').waitFor();
   await shot('resume');
+  await p.goto(base+'#lessons');
   assert.equal(await mark.getAttribute('aria-pressed'),'true');
+  await p.goto(base+'#home');
   await p.locator('.saved-ribbon').click();
   await p.waitForURL('**/#sacraments/eucharist');
   for(const [i,path] of paths.entries()){
-   await p.goto(base+'#home');
+   await p.goto(base+'#lessons');
    await cards.nth(i).click();
    await p.waitForURL(base+'#'+path);
    await p.locator('.course').waitFor({state:'detached'});
@@ -56,13 +60,16 @@ for(const mobile of [false,true]){
    if(i===11)await p.locator(".way h1").waitFor();
    if(i===12)await p.locator(".vigil h1").waitFor();
    if(i===13)await p.locator(".holy-week h1").waitFor();
-   if(i>=14)await p.locator('.course-guide img').evaluate(img=>img.decode());
+   if(i>=14)await p.locator('.closing img').evaluate(img=>img.decode());
   }
   await p.goto(base+'#home');
   assert.equal(await hero.getAttribute('href'),'#jesus');
+  await p.goto(base+'#lessons');
   assert(!/20\d\d/.test(await p.locator('.course').innerText()));
   for(const button of (await p.locator('.course-mark').all()).slice(1))await button.click();
-  assert((await p.locator('.course-lead .rubric').textContent()).includes('Review'));
+  await p.locator('.celebration').waitFor();
+  await mark.click();
+  await p.goto(base+'#home');
   assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
   await p.locator('.global-theme-toggle').click();
   await p.waitForTimeout(1100);

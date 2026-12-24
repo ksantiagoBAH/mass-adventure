@@ -1,4 +1,5 @@
-import {useEffect,useState} from 'react';
+import {Milestones} from './Formation';
+import {useEffect,useState,type RefObject} from 'react';
 import {useLanguage} from '../Language';
 import {nextFeature,imageFor,numberFor,sessionFor,sessions} from './schedule';
 
@@ -34,20 +35,21 @@ export function useProgress(){
 
 export type Feature=ReturnType<typeof nextFeature>;
 
-export function Course({feature,progress,massCount,total}:{feature:Feature;progress:ReturnType<typeof useProgress>;massCount:number;total:number}){
+export function Course({heading,feature,progress,massCount,total}:{heading:RefObject<HTMLHeadingElement|null>;feature:Feature;progress:ReturnType<typeof useProgress>;massCount:number;total:number}){
  const {t}=useLanguage();
  const [list,setList]=useState(false);
  const {done,toggle,temporary}=progress;
  const count=done.length;
  return <section id="paths" className="course" tabIndex={-1} aria-labelledby="course-title">
   <div className="course-heading">
-   <div><small>OCIA</small><h2 id="course-title">{t('Your OCIA journey')}</h2></div>
+   <div><small>OCIA</small><h1 tabIndex={-1} ref={heading} id="course-title">{t('Your OCIA journey')}</h1></div>
    <div className="course-options">
     <div><span aria-live="polite">{count} / 16 {t('complete')}</span><progress value={count} max={16} aria-label={t('Lesson progress')}/></div>
     <button aria-label={t('Gallery view')} aria-pressed={!list} onClick={()=>setList(false)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg></button>
     <button aria-label={t('List view')} aria-pressed={list} onClick={()=>setList(true)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h2m3 0h11M2 10h2m3 0h11M2 16h2m3 0h11"/></svg></button>
    </div>
   </div>
+  <Milestones done={done}/>
   <p className="course-hint">{temporary?t('Progress is available for this visit only.'):t('Use the circles to mark lessons complete on this device.')}</p>
   <ol className={list?'course-list':'course-gallery'}>
    {sessions.map((s,i)=>{

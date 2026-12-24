@@ -1,3 +1,4 @@
+import {useStep} from '../preferences';
 import {useState,type RefObject} from 'react';
 
 import './advent.css';
@@ -22,7 +23,7 @@ const weeks=[
 ];
 const choices=['Only the day Jesus was born','His birth and his return in glory','The beginning of Lent'];
 export function Advent({heading}:{heading:RefObject<HTMLHeadingElement|null>}){
- const [week,setWeek]=useState(0);
+ const [week,setWeek]=useStep('advent',weeks.length);
  const [answer,setAnswer]=useState<number>();
  const w=weeks[week];
  return <article className="advent" lang="en">

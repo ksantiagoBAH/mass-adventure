@@ -1,4 +1,5 @@
 import LessonIllustration from './LessonIllustration';
+import {useStep} from './preferences';
 import {useLayoutEffect,useRef,useState,type RefObject} from 'react';
 import {useLanguage} from './Language';
 import {findLessons,wordsFor} from './study';
@@ -102,7 +103,7 @@ export function MassWalk({notes,heading,unit,lesson,explored,toggle}:{notes:bool
   ...words.lines.map(line=>[line.speaker,line.text]),
   ...(words.note?[[t('Notes & further reading'),words.note]]:[])
  ];
- const [manual,setManual]=useState(0);
+ const [manual,setManual]=useStep('mass-'+locale+'-'+lesson.id,items.length);
  const part=english?audio.position:manual;
  function select(i:number){
   if(english)audio.seek(audio.offsets[i]);

@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5174",
     "build": "tsc -b && vite build",
+    "postbuild": "node scripts/build-offline.mjs",
+    "test:companion": "node scripts/verify-companion.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4174",
     "test": "node scripts/verify.mjs",
     "lint": "eslint src vite.config.ts",

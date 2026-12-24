@@ -32,7 +32,7 @@ export function HolyWeek({heading,complete,toggle}:{heading:RefObject<HTMLHeadin
    extra={<a href={'https://bible.usccb.org/bible/'+url} target="_blank" rel="noreferrer">{verse} ↗</a>}/>;
  }
  return <article className="way holy-week" lang="en">
-  <div className="way-top"><a href="#home">← OCIA journey</a><a href={n?root:link(9)}>{n?'All eight days':'Closing reflection →'}</a></div>
+  <div className="way-top"><a href="#lessons">← OCIA journey</a><a href={n?root:link(9)}>{n?'All eight days':'Closing reflection →'}</a></div>
   <div className="way-layout">
    <aside><img className="week-cover" src={artwork(n?8:1)} alt={days[n?7:0][7]}/></aside>
    <section>

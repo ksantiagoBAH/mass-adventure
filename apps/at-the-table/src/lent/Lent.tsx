@@ -1,3 +1,4 @@
+import {useStep} from '../preferences';
 import {useRef,useState,type RefObject} from 'react';
 import './lent.css';
 
@@ -26,7 +27,7 @@ const chapters=[
 const storage='at-the-table-lent-practice';
 type Props={heading:RefObject<HTMLHeadingElement|null>;complete:boolean;toggle:()=>void};
 export function Lent({heading,complete,toggle}:Props){
- const [step,move]=useState(0);
+ const [step,move]=useStep('lent',chapters.length);
  const [saved,setSaved]=useState(()=>{try{return localStorage.getItem(storage)||''}catch{return ''}});
  const [temporary,warn]=useState(false);
  const [answer,choose]=useState(-1);
@@ -83,6 +84,6 @@ export function Lent({heading,complete,toggle}:Props){
     <button className="ln-finish" aria-pressed={complete} onClick={toggle}>{complete?'✓ Lesson complete · Undo':'Mark lesson complete'}</button>
    </div>
   </div>
-  <div className="ln-bar"><a href="#home">← Your OCIA journey</a><a href="https://www.usccb.org/prayer-worship/liturgical-year/lent">USCCB · Lent ↗</a><a href="#session/stations">Stations of the Cross →</a></div>
+  <div className="ln-bar"><a href="#lessons">← Your OCIA journey</a><a href="https://www.usccb.org/prayer-worship/liturgical-year/lent">USCCB · Lent ↗</a><a href="#session/stations">Stations of the Cross →</a></div>
  </article>
 }

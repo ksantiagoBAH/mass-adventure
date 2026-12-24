@@ -28,7 +28,7 @@ for(const engine of [chromium,webkit]){
    await p.reload();
    await p.locator('.holy-week button[aria-pressed=true]').waitFor();
    await p.locator('.way-next').click();
-   await p.locator('.course-guide h1').filter({hasText:'Reconciliation'}).waitFor();
+   await p.locator('.closing h1').filter({hasText:'Reconciliation'}).waitFor();
    assert.deepEqual(errors,[]);
    await p.close();
    console.log(engine.name(),width,'passed');

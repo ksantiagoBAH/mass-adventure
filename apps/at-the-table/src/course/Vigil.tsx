@@ -40,7 +40,7 @@ export function Vigil({heading,complete,toggle}:{heading:Heading;complete:boolea
   scenes={scenes} link={link} folder="vigil" alt={images[n-1]} candle={n===1}
   extra={<a href={link(7)}>Night guide ↗</a>} lastLabel="What to expect"/>;
  return <article lang="en" className="way vigil">
-  <div className="way-top"><a href="#home">← OCIA journey</a><a href={n?root:link(7)}>{n?'Vigil overview':'What to expect →'}</a></div>
+  <div className="way-top"><a href="#lessons">← OCIA journey</a><a href={n?root:link(7)}>{n?'Vigil overview':'What to expect →'}</a></div>
   <div className="way-layout">
    <aside><div className="way-art"><img alt={images[n?5:0]} src={import.meta.env.BASE_URL+'vigil/'+(n?6:1)+'.webp'}/></div></aside>
    <section>

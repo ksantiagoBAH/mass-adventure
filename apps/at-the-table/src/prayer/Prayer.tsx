@@ -1,3 +1,4 @@
+import {Shelf} from './Shelf';
 import {useEffect, useRef, useState} from 'react';
 import type {RefObject} from 'react';
 import {useLanguage} from '../Language';
@@ -47,6 +48,13 @@ function syncPalette(frame: HTMLIFrameElement) {
 export default function Prayer({headingRef}: {headingRef: RefObject<HTMLHeadingElement | null>}) {
   const {t, locale} = useLanguage();
   const [devotion, setDevotion] = useState(devotionFromHash);
+  const [online,setOnline]=useState(navigator.onLine);
+  useEffect(()=>{
+    function update(){setOnline(navigator.onLine)}
+    window.addEventListener('online',update);
+    window.addEventListener('offline',update);
+    return ()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update)};
+  },[]);
   const [headerHeight, setHeaderHeight] = useState(100);
   const reader = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
@@ -87,8 +95,10 @@ export default function Prayer({headingRef}: {headingRef: RefObject<HTMLHeadingE
         {t(d.label)}
       </button>)}
     </nav>
-    <iframe ref={reader} key={devotion} className="prayer-frame" src={`../rosary/?embedded=1#${devotion}`}
+    {devotion==='prayers'?<Shelf/>:!online?<div className="companion-row" lang="en">
+      <p>The guided player needs a connection.</p><a href="#prayer/prayers">Read prayers offline →</a>
+    </div>:<iframe ref={reader} key={devotion} className="prayer-frame" src={`../rosary/?embedded=1#${devotion}`}
       onLoad={event => styleReader(event.currentTarget)}
-      title={t('Guided prayer') + ': ' + t(destinations.find(d => d.id === devotion)!.label)} allow="fullscreen"/>
+      title={t('Guided prayer') + ': ' + t(destinations.find(d => d.id === devotion)!.label)} allow="fullscreen"/>}
   </section>;
 }
